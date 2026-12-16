@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>گالری آستانه</title>
-<meta name="claude:search" content="نمونه‌ی تعاملی یک گالری آنلاین هنر معاصر به شکل ساختمان چندطبقه، با نام فرضی آستانه. لابی با تابلوی راهنمای طبقات، آسانسور بین طبقه‌ها و در هر طبقه دیوار گالری یک هنرمند با آثار آویخته، نور سقفی و برچسب اثر. صفحه‌ی اثر با شناسنامه، وضعیت «موجود برای فروش» یا «فقط نمایش» و فرم استعلام قیمت خصوصی. شبیه تور مجازی موزه.">
+<title>گالری اشکوب</title>
+<meta name="claude:search" content="نمونه‌ی تعاملی یک گالری آنلاین هنر معاصر به شکل ساختمان چندطبقه، با نام فرضی اشکوب. لابی با تابلوی راهنمای طبقات، آسانسور بین طبقه‌ها و در هر طبقه دیوار گالری یک هنرمند با آثار آویخته، نور سقفی و برچسب اثر. صفحه‌ی اثر با شناسنامه، وضعیت «موجود برای فروش» یا «فقط نمایش» و فرم استعلام قیمت خصوصی. شبیه تور مجازی موزه.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@200;300;400;500;700&display=swap" rel="stylesheet">
@@ -26,7 +26,7 @@ button{cursor:pointer}
 /* lobby */
 /* lobby: travertine wall, brass letters, featured work, elevator and directory */
 #lobby{overflow:auto;background:#14110e;color:#3a2f24;--wall:#d9cfbf;--wink:#3a2f24;--wmute:#76685a;--acc:#b08a4f}
-.lby{min-height:100%;display:grid;grid-template-rows:minmax(0,1fr) clamp(90px,15vh,150px)}
+.lby{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:minmax(0,1fr) clamp(90px,15vh,150px)}
 .lwall{position:relative;z-index:2;display:grid;padding-inline-start:clamp(170px,23vh,230px)!important;grid-template-columns:minmax(280px,1fr) auto auto;gap:clamp(24px,3.5vw,64px);align-items:center;padding:clamp(56px,9vh,96px) max(5vw,24px) 0;box-shadow:inset 0 -7px 0 #3b3128;background:linear-gradient(rgba(255,248,232,.22),rgba(60,45,30,.12)),repeating-linear-gradient(0deg,transparent 0 calc(25% - 1px),rgba(95,75,52,.2) calc(25% - 1px) 25%),repeating-linear-gradient(90deg,transparent 0 calc(20% - 1px),rgba(95,75,52,.15) calc(20% - 1px) 20%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .11' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .34 0 0 0 0 .25 .55 0 0 0 -.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(#e4dbcc,#cbbfac)}
 .lwall::before{content:"";position:absolute;inset:0 0 auto;height:110px;border-top:2px solid rgba(255,248,230,.9);background:linear-gradient(rgba(255,244,222,.5),rgba(255,244,222,0));pointer-events:none}
 .brand{position:relative;align-self:center;padding-bottom:4vh}
@@ -675,7 +675,7 @@ function renderLobby(){
  $('#lngL').textContent=t('English','فارسی');
  const total=A.reduce((s,a)=>s+a.W.length,0),fw=A[4].W[0];
  $('#lw').innerHTML=`<div class="lby" style="position:relative"><div class="lwall"><div class="lplant">${deco('tree','#b08a4f',901).svg}</div>
-  <div class="brand"><h1 class="bl">${t('آستانه','Astaneh')}</h1><p class="tagl">${t('گالری هنر معاصر','Gallery of Contemporary Art')}</p>
+  <div class="brand"><h1 class="bl">${t('اشکوب','Ashkoob')}</h1><p class="tagl">${t('گالری هنر معاصر','Gallery of Contemporary Art')}</p>
    <div class="vin"><span class="k">${t('نمایشگاه زمستان','Winter exhibition')}</span><b>${t('۲۱ آذر تا ۲۰ دی ۱۴۰۵','12 December 2026 to 10 January 2027')}</b><span>${t(`${FA(A.length)} طبقه، ${FA(A.length)} هنرمند، ${FA(total)} اثر`,`${A.length} floors, ${A.length} artists, ${total} works`)}</span><span>${t('بازدید حضوری با وقت قبلی، تهران','Private viewings by appointment, Tehran')}</span></div>
    <button class="go1" id="enter">${t('ورود به گالری','Enter the gallery')} <span aria-hidden="true">${AN()}</span></button></div>
   <figure class="feat"><span class="lamp2"></span><button class="ff" id="feat" aria-label="${Q(WT(fw))}"><img alt="${Q(WT(fw))}, ${NM(fw.a)}" src="${render(fw,1000)}"></button>
@@ -718,7 +718,7 @@ function buildFloor(a){
  const bayH=(w,bench)=>`<div class="bay fx-${fx(w)}" style="--w:${w.w};--h:${w.h}" data-j="${w.j}"><span class="lamp"></span><button class="art fr-${fx(w)}" data-j="${w.j}" aria-label="${Q(WT(w))}"><img alt="${Q(WT(w))}, ${NM(a)}" data-j="${w.j}"></button><button class="lab" data-j="${w.j}">${lab(w)}</button>${bench?'<span class="bench"></span>':''}</div>`;
  const TY={edu:t('تحصیل','Education'),solo:t('انفرادی','Solo show'),group:t('گروهی','Group show'),res:t('جایزه و اقامت','Award / residency')};
  const tlE=[].concat(...['edu','solo','group','res'].map(k=>a[k].map((x,i)=>({y:x[0],ti:k==='solo'||k==='group'?Q(t(x[1],a.e[k][i])):t(x[1],a.e[k][i]),pl:P(x[2]),ty:TY[k],c:k==='solo'?'s':''})))).sort((p,q)=>p.y-q.y);
- FL.innerHTML=`<header class="fbar"><button class="home" data-go="lobby">${t('آستانه','Astaneh')}</button><div class="where"><span>${fl(a.f)} · </span><b>${NM(a)}</b></div><div class="grp"><button class="lng" id="lngF">${t('EN','فا')}</button><button class="cvb" id="cvb">${t('رزومه‌ی هنرمند','Artist CV')}</button></div></header>
+ FL.innerHTML=`<header class="fbar"><button class="home" data-go="lobby">${t('اشکوب','Ashkoob')}</button><div class="where"><span>${fl(a.f)} · </span><b>${NM(a)}</b></div><div class="grp"><button class="lng" id="lngF">${t('EN','فا')}</button><button class="cvb" id="cvb">${t('رزومه‌ی هنرمند','Artist CV')}</button></div></header>
  <div class="room" id="room"><div class="rail"></div><div class="ground"><div class="pl"></div></div>
  <div class="lift" id="lift"><div class="lp" role="dialog" aria-label="${t('راهنمای طبقات','Floor directory')}"><div class="lph"><span>${t('راهنمای طبقات','Floor directory')}</span><button id="lpx" aria-label="${t('بستن','Close')}">✕</button></div>${A.slice().reverse().map((b,k)=>`<button class="lr${b.f===a.f?' on':''}" data-go="floor-${b.f}" style="--rw:${b.wall};--ra:${b.acc};--d:${k}"><span class="ln">${FA(b.f)}</span><img alt="" src="${render(b.key,200)}"><span><b>${NM(b)}</b><small>${DS(b)}</small></span>${b.f===a.f?`<em>${t('اینجا هستید','You are here')}</em>`:''}</button>`).join('')}<button class="lr lob" data-go="lobby" style="--rw:#c4a06a;--ra:#c4a06a;--d:6"><span class="ln">${t('ل','L')}</span><span><b>${t('لابی','Lobby')}</b><small>${t('ورودی و راهنمای ساختمان','Entrance and building directory')}</small></span></button></div>
  <button class="lb" id="lb" aria-expanded="false" aria-label="${t('آسانسور','Elevator')}، ${fl(a.f)}"><span class="n">${FA(a.f)}</span><span class="ring"><span class="ar"><i>▲</i><i>▼</i></span></span></button></div>
@@ -787,9 +787,9 @@ function spec(w){const a=w.a,ei=a.solo.findIndex(s=>s[0]>=w.y),ex=ei>=0?a.solo[e
  const row=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
  return `<dl class="sp">${row(t('هنرمند','Artist'),t(`${a.n} (متولد ${Y(a.b)}، ${a.bp})`,`${a.e.n} (b. ${Y(a.b)}, ${P(a.bp)})`))}${row(t('عنوان','Title'),Q(WT(w)))}${row(t('سال ساخت','Year'),Y(w.y))}${row(t('تکنیک','Medium'),WM(w))}
  ${row(t('ابعاد','Dimensions'),t(`${FA(w.h)} × ${FA(w.w)} سانتی‌متر (${FA(IN(w.h))} × ${FA(IN(w.w))} اینچ)`,`${w.h} × ${w.w} cm (${IN(w.h)} × ${IN(w.w)} in)`))}${row(t('نوع اثر','Edition'),t('یکتا','Unique'))}
- ${row(t('امضا','Signature'),w.m.includes('کاغذ')?t('امضا و تاریخ با مداد، گوشه‌ی پایین','Signed and dated in pencil, lower edge'):t('امضا و تاریخ‌دار، پشت اثر','Signed and dated on the reverse'))}${row(t('شماره‌ی ثبت','Inventory no.'),`AST-${FA(w.f)}${FA(String(w.j).padStart(2,'0'))}`)}
- ${row(t('منشأ','Provenance'),w.sale?t('استودیوی هنرمند، سپس گالری آستانه',"The artist's studio; Astaneh Gallery"):cap(OWN(w)))}
- ${row(t('سابقه‌ی نمایش','Exhibited'),`${ex?`${Q(t(ex[1],a.e.solo[ei]))}${C()}${P(ex[2])}${C()}${Y(ex[0])}<br>`:''}${t('نمایشگاه زمستان، گالری آستانه، ۱۴۰۵','Winter exhibition, Astaneh Gallery, 2026')}`)}
+ ${row(t('امضا','Signature'),w.m.includes('کاغذ')?t('امضا و تاریخ با مداد، گوشه‌ی پایین','Signed and dated in pencil, lower edge'):t('امضا و تاریخ‌دار، پشت اثر','Signed and dated on the reverse'))}${row(t('شماره‌ی ثبت','Inventory no.'),`ASK-${FA(w.f)}${FA(String(w.j).padStart(2,'0'))}`)}
+ ${row(t('منشأ','Provenance'),w.sale?t('استودیوی هنرمند، سپس گالری اشکوب',"The artist's studio; Ashkoob Gallery"):cap(OWN(w)))}
+ ${row(t('سابقه‌ی نمایش','Exhibited'),`${ex?`${Q(t(ex[1],a.e.solo[ei]))}${C()}${P(ex[2])}${C()}${Y(ex[0])}<br>`:''}${t('نمایشگاه زمستان، گالری اشکوب، ۱۴۰۵','Winter exhibition, Ashkoob Gallery, 2026')}`)}
  ${row(t('گواهی اصالت','Certificate'),w.sale?t('امضاشده توسط هنرمند و گالری، با کد QR','Signed by the artist and the gallery, with QR code'):t('نزد مالک اثر','Held by the owner'))}</dl>`}
 function info(w){const a=w.a,N=a.W.length;
  return `<div class="mtop"><button class="ib" id="mx" aria-label="${t('بستن','Close')}">✕</button><div class="pn"><button class="ib" id="mp" aria-label="${t('اثر قبلی','Previous work')}">${AP()}</button>${t(`${FA(w.j)} از ${FA(N)}`,`${w.j} of ${N}`)}<button class="ib" id="mn" aria-label="${t('اثر بعدی','Next work')}">${AN()}</button></div></div>
@@ -812,7 +812,7 @@ function form(w){const a=w.a,s=w.sale;
  <div class="f"><label for="q-msg">${t('پیام (اختیاری)','Message (optional)')}</label><textarea id="q-msg" rows="3" placeholder="${t('مثلاً: امکان بازدید حضوری اثر هست؟','For example: can I see the work in person?')}"></textarea></div>
  <label class="chk"><input type="checkbox" id="q-more" checked>${t(`خبر آثار تازه‌ی ${a.n} را هم برایم بفرستید.`,`Also send me news of new works by ${a.e.n}.`)}</label>
  <button class="pb" type="submit">${t('ثبت درخواست','Send request')}</button><p class="note" style="margin-top:12px">${t('اطلاعات شما فقط نزد گالری می‌ماند و برای فروش اثر استفاده می‌شود.','Your details stay with the gallery and are used only for this enquiry.')}</p></form>`}
-function done(w,d){const a=w.a,ref=t('AST-۱۴۰۵-','AST-2026-')+FA(1000+Math.floor(Math.random()*9000));
+function done(w,d){const a=w.a,ref=t('ASK-۱۴۰۵-','ASK-2026-')+FA(1000+Math.floor(Math.random()*9000));
  const how=d.via==='tel'?t(`کارشناس ما در بازه‌ی «${esc(d.time)}» با شماره‌ی <span dir="ltr">${esc(d.tel)}</span> تماس می‌گیرد`,`our specialist will call <span dir="ltr">${esc(d.tel)}</span> in the ${esc(d.time)}`):t(`پاسخ به ایمیل <span dir="ltr">${esc(d.mail)}</span> فرستاده می‌شود`,`the reply will be sent to <span dir="ltr">${esc(d.mail)}</span>`);
  return `<div class="mtop"><span></span><button class="ib" id="mx" aria-label="${t('بستن','Close')}">✕</button></div><div class="done">
  <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M17 29l7 7 15-16" fill="none" stroke="currentColor" stroke-width="2"/></svg>
@@ -850,7 +850,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){const l=document.getElementB
 /* ---------- language ---------- */
 function applyLang(){
  root.dir=L==='fa'?'rtl':'ltr';root.lang=L;document.documentElement.lang=L;
- document.title=t('گالری آستانه','Astaneh Gallery');
+ document.title=t('گالری اشکوب','Ashkoob Gallery');
  $('#lobby').setAttribute('aria-label',t('لابی','Lobby'));
  renderLobby();
 }
