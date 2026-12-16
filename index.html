@@ -95,8 +95,10 @@ button{cursor:pointer}
 .fbar .cvb,.fbar .lng{border:1px solid #4a453e!important;padding:4px 14px!important;min-height:36px!important}
 .fbar .grp{display:flex;gap:8px;align-items:center}
 .lng{font-size:13px;letter-spacing:.02em}
-#lobby .lng{position:absolute;top:18px;inset-inline-end:max(5vw,16px);z-index:2;background:rgba(255,250,240,.35);border:1px solid rgba(59,49,40,.45);color:#3b3128;padding:5px 16px;min-height:36px;border-radius:20px}
-#lobby .lng:hover{background:rgba(255,250,240,.7)}
+.lsw{position:absolute;top:20px;inset-inline-end:max(5vw,20px);z-index:10;display:flex;padding:3px;border-radius:24px;background:rgba(90,74,55,.1);box-shadow:inset 0 1px 2px rgba(60,40,20,.25),0 1px 0 rgba(255,250,240,.7)}
+.lsw button{min-height:36px;padding:0 16px;border:0;border-radius:20px;background:none;font-size:14px;color:#5a4a37;text-shadow:0 1px 0 rgba(255,250,240,.75);transition:background .25s,color .25s}
+.lsw button:hover{color:#2f251b}
+.lsw button.on{background:rgba(255,250,240,.85);color:#2f251b;box-shadow:0 1px 3px rgba(60,40,20,.25)}
 
 .room{--gap:clamp(80px,9vw,170px);--lw:210px;position:relative;flex:1;overflow:hidden;color:var(--eng);text-shadow:var(--engs);background:linear-gradient(180deg,color-mix(in srgb,var(--wall) 90%,#000) 0%,color-mix(in srgb,var(--wall) 86%,#000) 55%,color-mix(in srgb,var(--wall) 78%,#000) 100%)}
 .rnav,.lift{text-shadow:none}
@@ -339,8 +341,8 @@ h4{font-size:15px;font-weight:500;margin:26px 0 8px}
 @media(prefers-reduced-motion:reduce){.doors .d,.art,.mimg img{transition:none}}
 </style>
 
-<div id="root" dir="rtl" lang="fa">
-<section id="lobby" class="scr" aria-label="lobby"><button class="lng" id="lngL"></button><div class="lw" id="lw"></div></section>
+<div id="root" dir="ltr" lang="en">
+<section id="lobby" class="scr" aria-label="lobby"><div class="lsw" id="lsw" role="group" aria-label="Language / زبان"><button data-l="en" lang="en">English</button><button data-l="fa" lang="fa">فارسی</button></div><div class="lw" id="lw"></div></section>
 <section id="floor" class="scr" hidden></section>
 <div class="doors" id="doors" aria-hidden="true"><div class="d dl"></div><div class="d dr"></div><div class="ind" id="ind"></div></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true" hidden></div>
@@ -351,7 +353,7 @@ h4{font-size:15px;font-weight:500;margin:26px 0 8px}
 <script>
 {
 const FAd=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
-let L='fa';try{const v=localStorage.getItem('astaneh-lang');if(v==='en'||v==='fa')L=v}catch(e){}
+let L='en';try{const v=localStorage.getItem('eyvan-lang');if(v==='en'||v==='fa')L=v}catch(e){}
 const t=(fa,en)=>L==='fa'?fa:en;
 const FA=n=>L==='fa'?FAd(n):String(n);
 const Y=y=>L==='fa'?FAd(y):String(y+621);
@@ -672,7 +674,7 @@ const root=$('#root');let cur=0,cvA=null;
 
 /* ---------- lobby ---------- */
 function renderLobby(){
- $('#lngL').textContent=t('English','فارسی');
+ document.querySelectorAll('#lsw button').forEach(b=>b.classList.toggle('on',b.dataset.l===L));
  const total=A.reduce((s,a)=>s+a.W.length,0),fw=A[4].W[0];
  $('#lw').innerHTML=`<div class="lby" style="position:relative"><div class="lwall"><div class="lplant">${deco('tree','#b08a4f',901).svg}</div>
   <div class="brand"><h1 class="bl">${t('ایوان','Eyvan')}</h1><p class="tagl">${t('گالری هنر معاصر','Gallery of Contemporary Art')}</p>
@@ -855,13 +857,13 @@ function applyLang(){
  renderLobby();
 }
 function toggleLang(){
- L=L==='fa'?'en':'fa';try{localStorage.setItem('astaneh-lang',L)}catch(e){}
+ L=L==='fa'?'en':'fa';try{localStorage.setItem('eyvan-lang',L)}catch(e){}
  const w=mw,c=cvA;applyLang();
  if(cur)buildFloor(A[cur-1]);
  if(w)openWork(w);
  if(c)openCV(c);
 }
-$('#lngL').onclick=toggleLang;
+document.querySelectorAll('#lsw button').forEach(b=>b.onclick=()=>{if(b.dataset.l!==L)toggleLang()});
 
 /* ---------- routing ---------- */
 let first=true;
