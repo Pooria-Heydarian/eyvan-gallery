@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eyvan 3D</title>
+<meta name="claude:search" content="Experimental 3D walk-through of a contemporary art gallery floor. The visitor glides along a lit corridor, turning to face each painting, with wall texts, plinths, vases and benches, and can switch floors and languages. Like a virtual museum tour.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@200;300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--nav:#141210;--lc:#efc27a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#0d0c0b;color:#f1ece4;font:15px/1.6 Vazirmatn,Tahoma,sans-serif;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+.glass{background:color-mix(in srgb,var(--nav) 80%,transparent);background:rgba(20,18,16,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1)}
+.top{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));pointer-events:none}
+.top>*{pointer-events:auto}
+.brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;padding:6px 14px;border-radius:8px}
+.brand b{font-weight:300;font-size:22px}
+.brand small{font-size:12px;color:#bdb4a7}
+.tr{display:flex;gap:8px;align-items:center}
+.pill{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid rgba(255,255,255,.14);font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.pill i{width:10px;height:10px;border-radius:2px;background:var(--lc);display:inline-block}
+.menu{position:fixed;top:64px;inset-inline-end:max(16px,env(safe-area-inset-right));width:min(330px,calc(100vw - 32px));padding:8px;border-radius:10px;z-index:5}
+.menu button{display:grid;grid-template-columns:2em 14px minmax(0,1fr);gap:10px;align-items:center;width:100%;padding:9px 8px;border:0;border-radius:6px;background:none;text-align:start}
+.menu button:hover,.menu button.on{background:rgba(255,255,255,.08)}
+.menu .n{font-size:22px;font-weight:200}
+.menu .sw{width:14px;height:14px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.menu b{display:block;font-weight:500;font-size:14.5px;line-height:1.35}
+.menu small{display:block;font-size:12px;color:#b8afa3}
+.bot{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:6px;border-radius:10px;max-width:calc(100vw - 24px)}
+.nb{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:none;font-size:18px;flex:none}
+.nb:disabled{opacity:.3;cursor:default}
+.where{min-width:0;padding:0 14px;text-align:center;line-height:1.35}
+.where b{display:block;font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
+.where small{font-size:12px;color:#b8afa3}
+.card{position:fixed;inset-inline-start:max(16px,env(safe-area-inset-left));bottom:96px;width:min(320px,calc(100vw - 32px));padding:16px 18px;border-radius:10px;transition:opacity .5s,transform .5s}
+.card.off{opacity:0;transform:translateY(10px);pointer-events:none}
+.card .a{font-weight:500}
+.card h3{margin:2px 0 4px;font-weight:300;font-size:24px;line-height:1.25}
+.card p{margin:0;font-size:13.5px;color:#cfc6b9}
+.tag{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:13px}
+.tag i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.tag.nfs{color:#b8afa3}.tag.nfs i{background:none;border:1px solid currentColor}
+.go{display:flex;align-items:center;justify-content:center;margin-top:14px;min-height:44px;border-radius:6px;background:#f1ece4;color:#141210;text-decoration:none;font-weight:500;font-size:14px}
+.hint{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 18px;border-radius:10px;font-size:14px;text-align:center;transition:opacity .8s;pointer-events:none}
+.veil{position:fixed;inset:0;background:#0d0c0b;display:grid;place-items:center;transition:opacity .6s;z-index:20}
+.veil.off{opacity:0;pointer-events:none}
+.veil div{text-align:center}
+.veil b{display:block;font-weight:200;font-size:44px;letter-spacing:-.01em}
+.veil span{font-size:14px;color:#b8afa3}
+.badge{font-size:11.5px;padding:2px 8px;border-radius:20px;border:1px solid rgba(255,255,255,.2);color:#d8cfc2}
+@media(max-width:600px){.brand small{display:none}.card{bottom:88px;padding:10px 14px}.card h3{font-size:18px;margin:0}.card p{display:none}.card .tag{margin-top:4px}.card .go{min-height:38px;margin-top:8px}.where b{max-width:44vw}}
+</style>
+
+<div id="root" dir="ltr" lang="en">
+<canvas id="c" aria-label="3D gallery"></canvas>
+<header class="top"><a class="brand glass" id="brand" href="index.html"><b id="bname">Eyvan</b><small id="bsub"></small></a>
+ <div class="tr"><span class="badge" id="badge"></span><button class="pill glass" id="fl"><i></i><span id="flt"></span></button><button class="pill glass" id="lng"></button></div></header>
+<nav class="menu glass" id="menu" hidden></nav>
+<aside class="card glass off" id="card"></aside>
+<nav class="bot glass"><button class="nb" id="prv" aria-label="Previous"></button><div class="where"><b id="wt"></b><small id="wc"></small></div><button class="nb" id="nxt" aria-label="Next"></button></nav>
+<div class="hint glass" id="hint"></div>
+<div class="veil" id="veil"><div><b id="vt">Eyvan</b><span id="vs"></span></div></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+window.addEventListener('error',function(e){var d=document.getElementById('jserr');if(!d){d=document.createElement('div');d.id='jserr';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;padding:10px 12px;border-radius:8px;background:#fff3f0;color:#7a1d10;font:13px/1.5 system-ui,sans-serif;direction:ltr;text-align:left';document.body.appendChild(d)}d.textContent='Error: '+(e.message||'')+' (line '+(e.lineno||'?')+')';});
+</script>
+<script>
+{
+const FAd=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+let L='en';try{const v=localStorage.getItem('eyvan-lang');if(v==='en'||v==='fa')L=v}catch(e){}
+const t=(fa,en)=>L==='fa'?fa:en;
+const FA=n=>L==='fa'?FAd(n):String(n);
+const Y=y=>L==='fa'?FAd(y):String(y+621);
+const Q=s=>t(`«${s}»`,`“${s}”`);
+const C=()=>t('، ',', ');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const AN=()=>t('←','→'),AP=()=>t('→','←');
+
+const PL={'تهران':'Tehran','دبی':'Dubai','لندن':'London','استانبول':'Istanbul','لیسبون':'Lisbon','رشت':'Rasht','برلین':'Berlin','وین':'Vienna','شیراز':'Shiraz','اصفهان':'Isfahan','کرمان':'Kerman','پاریس':'Paris','تبریز':'Tabriz','سئول':'Seoul'};
+const MED={'اکریلیک روی بوم':'Acrylic on canvas','اکریلیک و رنگ روغن روی بوم':'Acrylic and oil on canvas','جوهر و مداد روی کاغذ':'Ink and pencil on paper','جوهر روی کاغذ':'Ink on paper','جوهر و گرافیت روی کاغذ':'Ink and graphite on paper','رنگ روغن روی بوم':'Oil on canvas','رنگ روغن روی کتان':'Oil on linen','اکریلیک و ورق طلا روی تخته':'Acrylic and gold leaf on panel','اکریلیک روی تخته':'Acrylic on panel','مرکب و اکریلیک روی بوم':'Ink and acrylic on canvas','مرکب روی کاغذ دست‌ساز':'Ink on handmade paper','مرکب و رنگ روغن روی بوم':'Ink and oil on canvas'};
+const P=p=>t(p,PL[p]||p);
+
+const A=[
+ {n:'نگار صدری',b:1361,bp:'تهران',lv:'تهران',d:'نقاشی، میدان رنگ',st:'fields',fr:'none',p:['#ece3d4','#c2452d','#1d3557','#e2b64f','#7a2e2a'],
+  wall:'#e9e6df',ink:'#1d1c1a',mute:'#6b675f',g1:'#c9b18c',g2:'#a38a64',spot:'rgba(255,244,222,.42)',
+  s:'نگار صدری لایه‌های رنگ را مثل اتاق‌هایی پشت سر هم می‌چیند. نقاشی‌هایش از دور ساکت‌اند و از نزدیک پر از حرکت قلم‌مو؛ مرز میان رنگ‌ها هیچ‌وقت کاملاً بسته نمی‌شود.',
+  edu:[[1387,'کارشناسی ارشد نقاشی، دانشگاه هنر','تهران']],
+  solo:[[1404,'اتاق‌های روشن','تهران'],[1401,'آستانه‌ی رنگ','دبی'],[1398,'سه پنجره','تهران'],[1395,'سطح','تهران']],
+  group:[[1403,'نقاشی معاصر ایران','لندن'],[1399,'سطح و عمق','استانبول'],[1397,'نسل تازه','تهران']],
+  res:[[1402,'اقامت هنری سه‌ماهه','لیسبون'],[1396,'برگزیده‌ی جشنواره‌ی ملی نقاشی','تهران']],
+  col:['مجموعه‌های خصوصی در دبی و لندن','مجموعه‌ی یک بنیاد فرهنگی، تهران'],
+  works:[['سه اتاق، یک پنجره',1402,'اکریلیک روی بوم',120,150,1,'نخستین اثر از مجموعه‌ی «اتاق‌ها»: سه لایه‌ی رنگ که پنجره‌ای میانشان باز مانده است.'],
+   ['عصر کویر',1403,'اکریلیک روی بوم',100,120,0,'هنرمند این اثر را پس از سفری به حاشیه‌ی دشت کویر کشید و آن را نزد خود نگه داشته است.','مجموعه‌ی شخصی هنرمند'],
+   ['اتاق آبی',1403,'اکریلیک و رنگ روغن روی بوم',140,180,1,'بزرگ‌ترین اثر مجموعه، با لایه‌هایی که تا یازده بار روی هم کشیده شده‌اند.'],
+   ['دو در',1404,'اکریلیک روی بوم',90,120,1,'تازه‌ترین اثر هنرمند و نخستین بار که در این نمایشگاه دیده می‌شود.'],
+   ['آستانه‌ی سرخ',1401,'اکریلیک روی بوم',150,190,0,'اثر محوری نمایشگاه انفرادی دبی که اکنون در مجموعه‌ای خصوصی نگهداری می‌شود.','مجموعه‌ی خصوصی، دبی']],
+  e:{n:'Negar Sadri',d:'Painting, colour field',lv:'Tehran',
+   s:'Negar Sadri layers colour like a sequence of rooms. From a distance her paintings are quiet; up close they are full of brushwork, and the borders between colours never quite close.',
+   edu:['MA in Painting, University of Art'],solo:['Bright Rooms','Threshold of Colour','Three Windows','Surface'],group:['Contemporary Iranian Painting','Surface and Depth','A New Generation'],
+   res:['Three-month artist residency','Selected, National Painting Festival'],col:['Private collections in Dubai and London','The collection of a cultural foundation, Tehran'],
+   w:[['Three Rooms, One Window','The first work in the Rooms series: three layers of colour with a window left open between them.'],
+    ['Desert Afternoon','Painted after a trip to the edge of the Dasht-e Kavir. The artist has kept it.'],
+    ['Blue Room','The largest work in the series, with layers painted over as many as eleven times.'],
+    ['Two Doors',"The artist's newest work, shown for the first time in this exhibition."],
+    ['Red Threshold','The centrepiece of her Dubai solo show, now held in a private collection.']]}},
+ {n:'بهراد کیانی',b:1358,bp:'رشت',lv:'تهران',d:'طراحی با جوهر',st:'lines',fr:'paper',p:['#f6f3ec','#1a1a1a','#8b877f'],
+  wall:'#dedcd7',ink:'#1b1b1b',mute:'#66635e',g1:'#97948d',g2:'#77746e',spot:'rgba(255,246,230,.4)',
+  s:'بهراد کیانی هر خط را در یک نفس می‌کشد. طراحی‌هایش ثبت زمان‌اند: صدها خط موازی که با تپش دست و جریان جوهر از هم فاصله می‌گیرند و دوباره به هم می‌رسند.',
+  edu:[[1384,'کارشناسی نقاشی، دانشگاه هنر','تهران']],
+  solo:[[1403,'شمارش نفس‌ها','تهران'],[1401,'شیار','تهران'],[1397,'خط ساحلی','رشت']],
+  group:[[1404,'طراحی معاصر','برلین'],[1400,'کاغذ','تهران'],[1398,'سکوت','استانبول']],
+  res:[[1397,'برگزیده‌ی دوسالانه‌ی طراحی','تهران'],[1402,'اقامت هنری','وین']],
+  col:['مجموعه‌های خصوصی در تهران و برلین'],
+  works:[['باد در شیار',1403,'جوهر و مداد روی کاغذ',70,100,1,'خط‌ها روی کاغذ مرطوب کشیده شده‌اند تا جوهر کمی پخش شود و رد باد بماند.'],
+   ['حافظه‌ی آب',1402,'جوهر روی کاغذ',100,140,0,'از مجموعه‌ای که هنرمند پس از بازگشت به رشت کشید.','مجموعه‌ی خصوصی، تهران'],
+   ['شمارش نفس‌ها ۳',1404,'جوهر روی کاغذ',56,76,1,'هر خط یک نفس است؛ هنرمند آن‌ها را در یک نشست سه‌ساعته کشیده است.'],
+   ['رودخانه‌ی عمودی',1403,'جوهر و گرافیت روی کاغذ',50,140,1,'کاغذ بلند و باریک، تا چشم مثل جریان آب از بالا به پایین حرکت کند.'],
+   ['خط ساحلی',1401,'جوهر روی کاغذ',150,70,0,'اثر اصلی نخستین نمایشگاه انفرادی هنرمند در رشت.','مجموعه‌ی شخصی هنرمند']],
+  e:{n:'Behrad Kiani',d:'Ink drawing',lv:'Tehran',
+   s:'Behrad Kiani draws each line in a single breath. His drawings are records of time: hundreds of parallel lines that drift apart and meet again with the pulse of the hand and the flow of the ink.',
+   edu:['BA in Painting, University of Art'],solo:['Counting Breaths','Groove','Coastline'],group:['Contemporary Drawing','Paper','Silence'],
+   res:['Selected, Drawing Biennial','Artist residency'],col:['Private collections in Tehran and Berlin'],
+   w:[['Wind in the Groove','Drawn on damp paper, so the ink spreads slightly and the trace of the wind remains.'],
+    ['Memory of Water','From a series made after the artist returned to Rasht.'],
+    ['Counting Breaths 3','Each line is one breath, drawn in a single three-hour sitting.'],
+    ['Vertical River','A tall, narrow sheet, so the eye moves downward like running water.'],
+    ['Coastline',"The key work of the artist's first solo show, in Rasht."]]}},
+ {n:'مهسا آذرنوش',b:1367,bp:'شیراز',lv:'تهران و شیراز',d:'نقاشی رنگ روغن',st:'garden',fr:'oak',p:['#16221d','#e07a5f','#f2cc8f','#86b49f','#355748','#efe3c8'],
+  wall:'#25382f',ink:'#f1ede4',mute:'#b8c2b8',g1:'#5f4f3c',g2:'#43372a',spot:'rgba(255,228,190,.3)',
+  s:'مهسا آذرنوش باغ‌های شیراز را از حافظه می‌کشد، در شب. برگ‌ها، نارنج‌ها و حوض‌ها در لایه‌های غلیظ رنگ روغن پیدا و گم می‌شوند؛ جایی که شکل‌ها هنوز اسم ندارند.',
+  edu:[[1391,'کارشناسی نقاشی، دانشگاه هنر شیراز','شیراز']],
+  solo:[[1404,'باغ شبانه','تهران'],[1400,'نارنج','شیراز'],[1396,'حوض','شیراز']],
+  group:[[1403,'نقاشان جوان ایران','برلین'],[1400,'باغ ایرانی امروز','تهران']],
+  res:[[1403,'اقامت هنری شش‌ماهه','برلین']],
+  col:['مجموعه‌های خصوصی در شیراز، تهران و برلین'],
+  works:[['باغ شبانه',1403,'رنگ روغن روی بوم',140,180,1,'اثری که نام نمایشگاه انفرادی ۱۴۰۴ هنرمند از آن گرفته شد.'],
+   ['آشنایی',1404,'رنگ روغن روی بوم',110,130,1,'در این اثر، نارنج‌ها برای نخستین بار جای برگ‌ها را در مرکز ترکیب‌بندی می‌گیرند.'],
+   ['نارنج‌ها در تاریکی',1404,'رنگ روغن روی کتان',100,100,0,'پیش از نمایش، به یک مجموعه‌ی خصوصی در شیراز پیوسته و به امانت اینجاست.','مجموعه‌ی خصوصی، شیراز'],
+   ['حوض',1402,'رنگ روغن روی بوم',160,120,1,'حوض در مرکز، تاریک‌ترین نقطه‌ی اثر است؛ همه‌ی رنگ‌ها به سمت آن می‌روند.'],
+   ['دیوار باغ ارم',1403,'رنگ روغن روی بوم',80,100,0,'هنرمند این اثر را از فروش کنار گذاشته است.','مجموعه‌ی شخصی هنرمند']],
+  e:{n:'Mahsa Azarnoush',d:'Oil painting',lv:'Tehran and Shiraz',
+   s:'Mahsa Azarnoush paints the gardens of Shiraz from memory, at night. Leaves, bitter oranges and pools surface and vanish in thick layers of oil, where shapes do not yet have names.',
+   edu:['BA in Painting, Shiraz University of Art'],solo:['Night Garden','Bitter Orange','The Pool'],group:['Young Iranian Painters','The Persian Garden Today'],
+   res:['Six-month artist residency'],col:['Private collections in Shiraz, Tehran and Berlin'],
+   w:[['Night Garden',"The painting that gave its name to the artist's 2025 solo show."],
+    ['Acquaintance','Here, for the first time, oranges take the place of leaves at the centre of the composition.'],
+    ['Oranges in the Dark','Acquired by a private collection in Shiraz before the show, and lent for this exhibition.'],
+    ['The Pool','The pool at the centre is the darkest point of the work; every colour moves toward it.'],
+    ['Wall of the Eram Garden','The artist has withheld this work from sale.']]}},
+ {n:'آرش تهامی',b:1354,bp:'اصفهان',lv:'اصفهان',d:'نقاشی روی تخته، ورق طلا',st:'tiles',fr:'none',p:['#e6e0d2','#1f3b4d','#2a8c82','#c8553d','#d9a441'],
+  wall:'#4a1f1d',ink:'#f3e9df',mute:'#d3b5aa',g1:'#5c5753',g2:'#3e3b38',spot:'rgba(255,224,186,.3)',
+  s:'آرش تهامی کاشی‌های شکسته‌ی خانه‌ی پدری‌اش را دوباره می‌چیند، این بار با منطق خودش. در آثارش جای خالی کاشی‌های گمشده به اندازه‌ی ورق‌های طلا اهمیت دارد.',
+  edu:[[1380,'کارشناسی ارشد ارتباط تصویری، دانشگاه هنر اصفهان','اصفهان']],
+  solo:[[1403,'هندسه‌ی صبر','تهران'],[1400,'کاشی‌های گمشده','تهران'],[1395,'رواق','اصفهان'],[1388,'نخستین انفرادی','اصفهان']],
+  group:[[1404,'هندسه و حافظه','دبی'],[1399,'سنت در هنر معاصر','لندن'],[1394,'آینه','دبی']],
+  res:[[1403,'فروش اثر در حراج هنر معاصر','تهران']],
+  col:['مجموعه‌های خصوصی در دبی و تهران','مجموعه‌ی یک هتل تاریخی، اصفهان'],
+  works:[['کاشی‌های گمشده',1402,'اکریلیک و ورق طلا روی تخته',90,90,0,'اثری که نام نمایشگاه ۱۴۰۰ هنرمند از آن گرفته شد.','مجموعه‌ی خصوصی، دبی'],
+   ['هندسه‌ی صبر',1404,'اکریلیک و ورق طلا روی تخته',120,120,1,'ساخت این اثر چهار ماه طول کشید؛ هر ورق طلا جداگانه با دست چسبانده شده است.'],
+   ['خانه‌ی پدری ۲',1403,'اکریلیک روی تخته',100,140,1,'دومین اثر از مجموعه‌ای که بر اساس نقشه‌ی کاشی‌کاری خانه‌ی پدری هنرمند ساخته شده است.'],
+   ['گنبد وارونه',1404,'اکریلیک و ورق طلا روی تخته',80,80,1,'نقش گنبد از درون دیده می‌شود، وارونه و تکه‌تکه.'],
+   ['رواق',1401,'اکریلیک روی تخته',150,100,0,'از نخستین آثار مجموعه که هنرمند آن را نزد خود نگه داشته است.','مجموعه‌ی شخصی هنرمند']],
+  e:{n:'Arash Tahami',d:'Painting on panel, gold leaf',lv:'Isfahan',
+   s:"Arash Tahami reassembles the broken tiles of his father's house, this time by his own logic. In his work, the gaps left by missing tiles matter as much as the gold leaf.",
+   edu:['MA in Visual Communication, Isfahan University of Art'],solo:['Geometry of Patience','The Missing Tiles','Portico','First solo exhibition'],group:['Geometry and Memory','Tradition in Contemporary Art','Mirror'],
+   res:['Work sold at a contemporary art auction'],col:['Private collections in Dubai and Tehran','The collection of a historic hotel, Isfahan'],
+   w:[['The Missing Tiles',"The work that gave its name to the artist's 2021 exhibition."],
+    ['Geometry of Patience','Four months in the making; every sheet of gold leaf was laid by hand.'],
+    ["Father's House 2","The second work in a series based on the tile plan of the artist's family home."],
+    ['Inverted Dome','A dome pattern seen from inside, inverted and broken into pieces.'],
+    ['Portico','One of the first works in the series, kept by the artist.']]}},
+ {n:'سارا نیک‌پی',b:1364,bp:'کرمان',lv:'تهران',d:'نقاشی منظره',st:'horizon',fr:'black',p:['#f4dfc4','#e3a173','#f7c95a','#8a4b2e','#2c2838'],
+  wall:'#d7cbb7',ink:'#29231b',mute:'#6c6253',g1:'#9a8870',g2:'#7a6a54',spot:'rgba(255,242,220,.42)',
+  s:'سارا نیک‌پی افق کویر را خط صافی نمی‌بیند. منظره‌هایش در ساعت‌های مشخصی از روز کشیده می‌شوند و هر کدام نفس زمین را در همان لحظه نگه می‌دارند.',
+  edu:[[1389,'کارشناسی ارشد نقاشی، دانشگاه تهران','تهران']],
+  solo:[[1404,'زمینِ نرم','تهران'],[1402,'دو افق','لندن'],[1398,'ساعت پنج','تهران'],[1393,'لوت','کرمان']],
+  group:[[1403,'منظره‌ی معاصر','پاریس'],[1400,'زمین','تهران']],
+  res:[[1398,'جایزه‌ی ویژه‌ی نقاشی منظره','تهران']],
+  col:['مجموعه‌های خصوصی در لندن و تهران'],
+  works:[['زمینِ نرم',1404,'رنگ روغن روی کتان',150,110,1,'اثری که نام نمایشگاه زمستان گالری از آن گرفته شده است.'],
+   ['پیش از باران',1403,'رنگ روغن روی کتان',80,60,0,'پیش از این نمایشگاه به مجموعه‌ای در لندن پیوسته است.','مجموعه‌ی خصوصی، لندن'],
+   ['کویر لوت، ساعت پنج',1404,'رنگ روغن روی کتان',180,120,1,'هنرمند این اثر را در سه سفر و همیشه در ساعت پنج بعدازظهر کشیده است.'],
+   ['تپه‌های کرمان',1402,'رنگ روغن روی کتان',120,90,1,'نخستین اثری که هنرمند پس از بازگشت به کرمان کشید.'],
+   ['افق نفس می‌کشد',1403,'رنگ روغن روی کتان',200,100,0,'بزرگ‌ترین اثر هنرمند تا امروز.','مجموعه‌ی شخصی هنرمند']],
+  e:{n:'Sara Nikpey',d:'Landscape painting',lv:'Tehran',
+   s:'Sara Nikpey does not see the desert horizon as a straight line. Her landscapes are painted at set hours of the day, each holding the breath of the land at that moment.',
+   edu:['MA in Painting, University of Tehran'],solo:['Soft Ground','Two Horizons',"Five O'Clock",'Lut'],group:['Contemporary Landscape','Land'],
+   res:['Special prize for landscape painting'],col:['Private collections in London and Tehran'],
+   w:[['Soft Ground',"The painting that gives the gallery's winter exhibition its name."],
+    ['Before the Rain','Joined a London collection before this exhibition.'],
+    ["Lut Desert, Five O'Clock",'Painted over three trips, always at five in the afternoon.'],
+    ['Hills of Kerman','The first work the artist painted after returning to Kerman.'],
+    ['The Horizon Breathes',"The artist's largest painting to date."]]}},
+ {n:'کاوه رستگار',b:1360,bp:'تبریز',lv:'تبریز و تهران',d:'نقاشی‌خط معاصر',st:'calli',fr:'none',p:['#f0ebe1','#121212','#b5121b'],
+  wall:'#2a2928',ink:'#f0eee9',mute:'#aaa59c',g1:'#54514c',g2:'#383633',spot:'rgba(255,236,208,.28)',
+  s:'کاوه رستگار از خوشنویسی فقط حرکت را نگه داشته و حرف‌ها را کنار گذاشته است. هر اثر یک اجرای بی‌توقف است، با قلم‌موهایی که خودش از موی اسب می‌سازد.',
+  edu:[[1385,'استادی خوشنویسی، انجمن خوشنویسان','تبریز'],[1388,'کارشناسی نقاشی','تبریز']],
+  solo:[[1404,'خط بی‌کلام','تهران'],[1400,'سیاه‌مشق','تبریز'],[1396,'حرکت','تهران']],
+  group:[[1402,'خط امروز','پاریس'],[1399,'نقاشی‌خط معاصر','دبی'],[1396,'شرق','پاریس']],
+  res:[[1401,'اقامت هنری','سئول']],
+  col:['مجموعه‌های خصوصی در پاریس، دبی و تهران'],
+  works:[['خط بی‌کلام ۷',1403,'مرکب و اکریلیک روی بوم',130,160,1,'هفتمین اثر از مجموعه‌ی «خط بی‌کلام»، اجراشده در یک حرکت.'],
+   ['خط بی‌کلام ۹',1404,'مرکب و اکریلیک روی بوم',100,100,1,'تنها اثر مجموعه که مهر سرخ در مرکز آن قرار گرفته است.'],
+   ['سیاه‌مشق ۱',1402,'مرکب روی کاغذ دست‌ساز',70,100,0,'نخستین سیاه‌مشق هنرمند که در پاریس نمایش داده شد.','مجموعه‌ی خصوصی، پاریس'],
+   ['حرکت ۴',1404,'مرکب و اکریلیک روی بوم',180,120,1,'بزرگ‌ترین اجرای هنرمند، با قلم‌مویی به پهنای چهل سانتی‌متر.'],
+   ['نقطه',1401,'مرکب و رنگ روغن روی بوم',90,90,0,'هنرمند این اثر را نزد خود نگه داشته است.','مجموعه‌ی شخصی هنرمند']],
+  e:{n:'Kaveh Rastegar',d:'Contemporary calligraphic painting',lv:'Tabriz and Tehran',
+   s:'Kaveh Rastegar keeps only the movement of calligraphy and sets the letters aside. Each work is a single uninterrupted performance, made with brushes he builds himself from horsehair.',
+   edu:['Master calligrapher, Calligraphers Association','BA in Painting'],solo:['Wordless Script','Siah-Mashq','Movement'],group:['Script Today','Contemporary Calligraphic Painting','East'],
+   res:['Artist residency'],col:['Private collections in Paris, Dubai and Tehran'],
+   w:[['Wordless Script 7','The seventh work in the Wordless Script series, made in a single movement.'],
+    ['Wordless Script 9','The only work in the series with the red seal at its centre.'],
+    ['Siah-Mashq 1',"The artist's first siah-mashq (practice sheet), shown in Paris."],
+    ['Movement 4',"The artist's largest performance, made with a brush forty centimetres wide."],
+    ['Point','The artist has kept this work.']]}}
+];
+const ACC=['#c2452d','#46443f','#e8856a','#d9a441','#9a4f2c','#d0242c'];
+const LET=['#2c4a8a','#1d5560','#efc27a','#86d3c7','#3e3561','#f07a64'];
+A.forEach((a,i)=>{a.f=i+1;a.acc=ACC[i];a.lc=LET[i];a.W=a.works.map((x,j)=>({f:i+1,j:j+1,a,t:x[0],y:x[1],m:x[2],w:x[3],h:x[4],sale:!!x[5],note:x[6],own:x[7]||'',e:a.e.w[j],sd:(i+1)*7919+(j+1)*104729}));a.key=a.W.find(w=>w.sale)});
+
+const BIO=[
+ ['نگار صدری در سال ۱۳۶۱ در تهران به دنیا آمد و نقاشی را در دانشگاه هنر خواند. نخستین نمایشگاه انفرادی‌اش، «سطح»، در ۱۳۹۵ برگزار شد و از همان زمان روی رابطه‌ی رنگ و فضا کار می‌کند. او بوم‌هایش را بارها رنگ می‌زند و می‌شوید تا لایه‌های زیرین از پشت رنگ آخر دیده شوند. اقامت هنری‌اش در لیسبون، نور سفید و تخت آن شهر را به آثار تازه‌اش آورد.',
+  "Born in Tehran in 1982, Negar Sadri studied painting at the University of Art. Her first solo exhibition, Surface, opened in 2016, and she has worked on the relationship between colour and space ever since. She paints and washes her canvases many times over, so that the lower layers show through the last one. A residency in Lisbon brought the city's flat white light into her recent work.",
+  'هر رنگ یک اتاق است. من فقط درها را باز می‌گذارم.','Every colour is a room. I only leave the doors open.'],
+ ['بهراد کیانی در ۱۳۵۸ در رشت به دنیا آمد؛ شهری که باران و رطوبتش در کاغذهای او هم پیداست. پس از تحصیل نقاشی در تهران، رنگ را کنار گذاشت و تنها با جوهر و قلم کار کرد. یک طراحی گاه چند روز طول می‌کشد و هر خط در یک بازدم کشیده می‌شود. برگزیده‌ی دوسالانه‌ی طراحی شد و آثارش در برلین و استانبول به نمایش درآمده است.',
+  'Behrad Kiani was born in Rasht in 1979, a city whose rain and damp find their way into his paper. After studying painting in Tehran he set colour aside and worked only with ink and pen. A single drawing can take days, each line drawn in one exhalation. He was selected for the Drawing Biennial, and his work has been shown in Berlin and Istanbul.',
+  'خط تا وقتی نفس دارم ادامه دارد.','The line lasts as long as my breath does.'],
+ ['مهسا آذرنوش در ۱۳۶۷ در شیراز به دنیا آمد و کودکی‌اش را میان باغ‌های قدیمی شهر گذراند. او شب‌ها نقاشی می‌کند و باغ را نه از روی طبیعت، که از حافظه می‌سازد. رنگ روغن را غلیظ و با کاردک روی بوم می‌گذارد تا سطح اثر مثل خاک باغ زنده بماند. اقامت هنری شش‌ماهه در برلین، تاریکی تازه‌ای به پالت او اضافه کرد.',
+  'Mahsa Azarnoush was born in Shiraz in 1988 and spent her childhood among the old gardens of the city. She paints at night and builds the garden from memory rather than from nature. She lays the oil on thickly with a palette knife, so the surface stays alive like garden soil. A six-month residency in Berlin brought a new darkness into her palette.',
+  'باغ را از یاد نمی‌کشم؛ باغ خودش در یادم می‌روید.','I do not paint the garden from memory. It grows there on its own.'],
+ ['آرش تهامی در ۱۳۵۴ در اصفهان به دنیا آمد و ارتباط تصویری خواند. سال‌ها طراح گرافیک بود تا اینکه کاشی‌های شکسته‌ی خانه‌ی پدری‌اش، پس از تخریب آن، او را به نقاشی کشاند. روی تخته کار می‌کند، با رنگ اکریلیک و ورق طلایی که دانه‌دانه با دست می‌نشاند. آثارش در دبی و لندن نمایش داده شده و در حراج هنر معاصر به فروش رسیده است.',
+  "Arash Tahami was born in Isfahan in 1975 and studied visual communication. He worked as a graphic designer for years, until the broken tiles of his father's house, after it was demolished, drew him to painting. He works on panel, with acrylic and gold leaf laid by hand, sheet by sheet. His work has been shown in Dubai and London and sold at a contemporary art auction.",
+  'جای خالی هر کاشی، خاطره‌ای است که نمی‌خواهم پر کنم.','Every missing tile is a memory I do not want to fill.'],
+ ['سارا نیک‌پی در ۱۳۶۴ در کرمان، در لبه‌ی کویر لوت، به دنیا آمد. منظره‌هایش را در محل و در ساعتی ثابت از روز شروع می‌کند و در استودیو تمام می‌کند. نور کویر، که در طول روز چند بار رنگ عوض می‌کند، موضوع اصلی کار اوست. جایزه‌ی ویژه‌ی نقاشی منظره را گرفته و نمایشگاه دونفره‌ای در لندن داشته است.',
+  'Sara Nikpey was born in 1985 in Kerman, at the edge of the Lut Desert. She begins her landscapes on site, at a fixed hour of the day, and finishes them in the studio. The desert light, which changes colour several times a day, is the real subject of her work. She received a special prize for landscape painting and has had a two-person show in London.',
+  'ساعت پنج، کویر برای چند دقیقه نرم می‌شود.',"At five o'clock, for a few minutes, the desert turns soft."],
+ ['کاوه رستگار در ۱۳۶۰ در تبریز به دنیا آمد و پیش از نقاشی، استادی خوشنویسی گرفت. سال‌ها سیاه‌مشق نوشت تا حرکت دست برایش از معنای کلمه مهم‌تر شد. امروز با قلم‌موهای بزرگی که خودش می‌سازد، روی بوم و کاغذ دست‌ساز در یک حرکت کار می‌کند. آثارش در پاریس، دبی و تهران به نمایش درآمده و اقامت هنری سئول را گذرانده است.',
+  'Kaveh Rastegar was born in Tabriz in 1981 and became a master calligrapher before he turned to painting. He wrote practice sheets for years, until the movement of the hand mattered more to him than the meaning of the word. Today he works in a single movement on canvas and handmade paper, with large brushes he makes himself. His work has been shown in Paris, Dubai and Tehran, and he has completed a residency in Seoul.',
+  'حرف را کنار گذاشتم تا حرکت دیده شود.','I set the letters aside so the movement could be seen.']
+];
+A.forEach((a,i)=>{a.bio=BIO[i]});
+/* localized accessors */
+const NM=a=>t(a.n,a.e.n),DS=a=>t(a.d,a.e.d),LV=a=>t(a.lv,a.e.lv),ST=a=>t(a.s,a.e.s);
+const WT=w=>t(w.t,w.e[0]),WN=w=>t(w.note,w.e[1]),WM=w=>t(w.m,MED[w.m]||w.m);
+const OWN=w=>{if(L==='fa')return w.own;if(w.own.includes('شخصی'))return "the artist's own collection";return 'a private collection, '+P(w.own.split('، ')[1])};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const BORN=a=>t(`متولد ${Y(a.b)}، ${a.bp}. زندگی و کار در ${a.lv}.`,`Born ${Y(a.b)} in ${P(a.bp)}. Lives and works in ${a.e.lv}.`);
+
+/* ---------- painting ---------- */
+const R=seed=>{let s=seed%2147483647;if(s<=0)s+=2147483646;return()=>((s=s*16807%2147483647)-1)/2147483646};
+const HX={};const hex=h=>HX[h]||(HX[h]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
+const col=(h,r,v,a)=>{const c=hex(h);return `rgba(${c.map(x=>Math.max(0,Math.min(255,Math.round(x+(r()-.5)*v)))).join(',')},${a})`};
+const lum=h=>{const c=hex(h);return (.299*c[0]+.587*c[1]+.114*c[2])/255};
+const mix=(h1,h2,t)=>{const a=hex(h1),b=hex(h2);return '#'+a.map((x,i)=>Math.round(x+(b[i]-x)*t).toString(16).padStart(2,'0')).join('')};
+function line(x0,y0,x1,y1,r,b=0,n=28){const mx=(x0+x1)/2,my=(y0+y1)/2,dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,cx=mx-dy/L*b,cy=my+dx/L*b,P=[];for(let i=0;i<=n;i++){const t=i/n,u=1-t;P.push([u*u*x0+2*u*t*cx+t*t*x1+(r()-.5)*.8,u*u*y0+2*u*t*cy+t*t*y1+(r()-.5)*.8])}return P}
+function bez(a,b,c,d,n){const P=[];for(let i=0;i<=n;i++){const t=i/n,u=1-t;P.push([0,1].map(k=>u*u*u*a[k]+3*u*u*t*b[k]+3*u*t*t*c[k]+t*t*t*d[k]))}return P}
+function brush(g,r,P,w,c,o={}){
+ const n=Math.max(3,Math.min(28,w/1.3|0)),a=o.a===undefined?.6:o.a,v=o.v===undefined?18:o.v;g.lineCap='round';g.lineJoin='round';
+ for(let b=0;b<n;b++){const off=(b/(n-1)-.5)*w+(r()-.5)*w*.06;g.strokeStyle=col(c,r,v,a*(.45+r()*.55));g.lineWidth=Math.max(.6,w/n*(.8+r()*1.5));g.beginPath();let pen=false;
+  for(let i=0;i<P.length;i++){const t=i/(P.length-1),p0=P[Math.max(0,i-1)],p1=P[Math.min(P.length-1,i+1)],dx=p1[0]-p0[0],dy=p1[1]-p0[1],L=Math.hypot(dx,dy)||1;
+   const pr=o.press?Math.max(.12,Math.sin(Math.PI*Math.min(1,t*1.1+.04))**.55):1,x=P[i][0]-dy/L*off*pr,y=P[i][1]+dx/L*off*pr;
+   if(o.dry&&r()<o.dry(t)){pen=false;continue}
+   if(!pen){g.moveTo(x,y);pen=true}else g.lineTo(x,y)}
+  g.stroke()}
+}
+function grain(g,W,H,amt,weave){const id=g.getImageData(0,0,W,H),d=id.data;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;let n=(Math.random()-.5)*amt;if(weave)n+=((x>>1&1)^(y>>1&1))?1.2:-1.2;d[i]+=n;d[i+1]+=n;d[i+2]+=n}g.putImageData(id,0,0)}
+const G={
+ fields(g,W,H,r,p){
+  g.fillStyle=p[0];g.fillRect(0,0,W,H);
+  for(let y=-10;y<H+10;y+=W*.016)brush(g,r,line(-20,y,W+20,y+(r()-.5)*W*.02,r,(r()-.5)*W*.03),W*.045,p[0],{a:.5,v:26});
+  const n=2+(r()<.55?1:0),mx=W*.085,top=H*.065,gap=H*.045,av=H-top*2-gap*(n-1),ws=[];for(let i=0;i<n;i++)ws.push(.6+r());const sum=ws.reduce((s,x)=>s+x,0);
+  let y=top;const off=r()*4|0;
+  for(let i=0;i<n;i++){const hh=av*ws[i]/sum,c=p[1+(i+off)%(p.length-1)];
+   for(let yy=y-W*.012;yy<y+hh+W*.012;yy+=W*.0065){const j=W*.02;brush(g,r,line(mx+(r()-.5)*j,yy,W-mx+(r()-.5)*j,yy+(r()-.5)*3,r,(r()-.5)*6),W*.028,c,{a:.32,v:30})}
+   for(let k=0;k<50;k++){const x=mx+r()*(W-2*mx),yy=y+r()*hh;brush(g,r,line(x,yy,x+(r()-.5)*W*.06,yy+W*.05,r,4,10),W*.022,c,{a:.16,v:46})}
+   y+=hh+gap}
+ },
+ lines(g,W,H,r,p){
+  g.fillStyle=p[0];g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(120,100,70,.05)';g.lineWidth=1;for(let i=0;i<500;i++){const x=r()*W,y=r()*H;g.beginPath();g.moveTo(x,y);g.lineTo(x+(r()-.5)*14,y+(r()-.5)*14);g.stroke()}
+  const N=46+(r()*26|0),m=W*.07,tall=H>W*1.5;
+  for(let i=0;i<N;i++){const y0=H*.07+i*(H*.86)/N,amp=H*(tall?.004:.008)+r()*H*.02,fr=1+r()*2.5,ph=r()*6.28,ink=i%11===0?p[2]:p[1],aa=.55+r()*.4;let px=null,py=null,wob=0;
+   for(let s=0;s<=90;s++){const t=s/90,x=m+t*(W-2*m);wob+=(r()-.5)*H*.002;const yy=y0+amp*Math.sin(t*fr*6.28+ph)+wob+Math.sin(t*3.1+i*.3)*H*.01;
+    if(px!==null){g.strokeStyle=col(ink,r,10,aa*(.7+r()*.3));g.lineWidth=(W/900)*(.6+1.7*Math.abs(Math.sin(t*3.14*(1+i%3)+ph)));g.beginPath();g.moveTo(px,py);g.lineTo(x,yy);g.stroke()}
+    px=x;py=yy}
+   if(r()<.25){g.fillStyle=col(ink,r,8,.7);g.beginPath();g.arc(px,py,W*.003*(1+r()*2),0,6.28);g.fill()}}
+ },
+ garden(g,W,H,r,p){
+  g.fillStyle=p[0];g.fillRect(0,0,W,H);
+  for(let y=0;y<H;y+=W*.03)brush(g,r,line(-10,y,W+10,y+(r()-.5)*W*.05,r,(r()-.5)*W*.05),W*.06,p[0],{a:.6,v:22});
+  const leaf=(x,y,an,len,wd,c,a)=>{const n=Math.max(6,len/(W*.01)|0);for(let i=0;i<n;i++){const t=i/n,tw=Math.sin(Math.PI*t),cx=x+Math.cos(an)*len*t,cy=y+Math.sin(an)*len*t+Math.sin(t*3)*len*.06;g.save();g.translate(cx,cy);g.rotate(an+(r()-.5)*.4);g.fillStyle=col(c,r,26,a*(.6+r()*.4));g.beginPath();g.ellipse(0,0,len*.06+W*.004,Math.max(1,wd*tw),0,0,6.28);g.fill();g.restore()}};
+  const fruit=(x,y,rad,c)=>{for(let i=0;i<70;i++){const an=r()*6.28,d=Math.sqrt(r())*rad;g.fillStyle=col(c,r,30,.55);g.beginPath();g.ellipse(x+Math.cos(an)*d,y+Math.sin(an)*d,rad*.28,rad*.16,an,0,6.28);g.fill()}g.fillStyle=col(p[5],r,10,.45);g.beginPath();g.ellipse(x-rad*.35,y-rad*.35,rad*.22,rad*.12,-.6,0,6.28);g.fill()};
+  for(let k=0;k<80;k++)leaf(r()*W,r()*H,r()*6.28,W*(.08+r()*.16),W*(.012+r()*.02),r()<.62?p[4]:p[3],.72);
+  const nf=5+(r()*7|0);for(let k=0;k<nf;k++)fruit(W*(.1+r()*.8),H*(.1+r()*.8),W*(.03+r()*.035),r()<.7?p[1]:p[2]);
+  for(let k=0;k<34;k++)leaf(r()*W,r()*H,r()*6.28,W*(.06+r()*.12),W*(.008+r()*.014),p[3],.85);
+  for(let k=0;k<7;k++){const x=r()*W,y=r()*H,rr=W*.018;for(let q=0;q<5;q++){const an=q*1.256+r()*.3;g.fillStyle=col(p[5],r,20,.8);g.beginPath();g.ellipse(x+Math.cos(an)*rr,y+Math.sin(an)*rr,rr*.9,rr*.45,an,0,6.28);g.fill()}g.fillStyle=col(p[2],r,20,.9);g.beginPath();g.arc(x,y,rr*.35,0,6.28);g.fill()}
+ },
+ tiles(g,W,H,r,p){
+  g.fillStyle=p[0];g.fillRect(0,0,W,H);
+  for(let y=0;y<H;y+=W*.02)brush(g,r,line(0,y,W,y,r,0),W*.04,p[0],{a:.4,v:16});
+  const c=4+(r()*2|0),s=W/c,rows=Math.ceil(H/s),gp=s*.035;
+  for(let i=0;i<c;i++)for(let j=0;j<rows;j++){const x=i*s+gp,y=j*s+gp,z=s-2*gp;
+   if(r()<.12){g.strokeStyle='rgba(80,70,60,.45)';g.lineWidth=Math.max(1,W*.0015);g.setLineDash([4,3]);g.strokeRect(x,y,z,z);g.setLineDash([]);continue}
+   g.save();g.beginPath();g.rect(x,y,z,z);g.clip();
+   const gold=r()<.22,base=p[1+(r()*3|0)];
+   g.fillStyle=col(r()<.5?p[0]:'#f4efe4',r,10,1);g.fillRect(x,y,z,z);
+   const k=r()*4|0,cx=x+(k%2?z:0),cy=y+(k>1?z:0),typ=r();
+   g.beginPath();
+   if(typ<.45)g.arc(cx,cy,z*(.75+r()*.3),0,6.28);else if(typ<.75)g.arc(x+z/2,y+(k%2?0:z),z*.5,0,6.28);else g.rect(x,y,z,z);
+   if(gold){const gr=g.createLinearGradient(x,y,x+z,y+z);gr.addColorStop(0,'#a77a2a');gr.addColorStop(.45,'#f0d27a');gr.addColorStop(.6,'#d6ae55');gr.addColorStop(1,'#8f6620');g.fillStyle=gr}else g.fillStyle=col(base,r,14,1);
+   g.fill();
+   if(r()<.4){g.beginPath();g.arc(x+z/2,y+z/2,z*(.12+r()*.1),0,6.28);g.fillStyle=gold?'#7a2e1f':col(p[0],r,10,1);g.fill()}
+   for(let q=0;q<6;q++){const yy=y+r()*z;brush(g,r,line(x,yy,x+z,yy+(r()-.5)*4,r,0,10),z*.08,'#ffffff',{a:.06,v:0})}
+   if(gold){g.strokeStyle='rgba(90,60,20,.3)';g.lineWidth=.8;g.beginPath();for(let q=1;q<3;q++){g.moveTo(x+z*q/3,y);g.lineTo(x+z*q/3,y+z);g.moveTo(x,y+z*q/3);g.lineTo(x+z,y+z*q/3)}g.stroke();
+    g.strokeStyle='rgba(60,40,10,.35)';for(let q=0;q<4;q++){let px=x+r()*z,py=y+r()*z;g.beginPath();g.moveTo(px,py);for(let e=0;e<6;e++){px+=(r()-.5)*z*.2;py+=(r()-.5)*z*.2;g.lineTo(px,py)}g.stroke()}}
+   g.restore()}
+ },
+ horizon(g,W,H,r,p){
+  const gr=g.createLinearGradient(0,0,0,H*.72);gr.addColorStop(0,p[0]);gr.addColorStop(1,p[1]);g.fillStyle=gr;g.fillRect(0,0,W,H);
+  for(let y=0;y<H*.72;y+=W*.011)brush(g,r,line(-10,y,W+10,y+(r()-.5)*6,r,(r()-.5)*8),W*.03,mix(p[0],p[1],y/(H*.72)),{a:.3,v:22});
+  const sx=W*(.3+r()*.4),sy=H*(.26+r()*.1),sr=Math.min(W,H)*.085,gl=g.createRadialGradient(sx,sy,sr*.5,sx,sy,sr*4);gl.addColorStop(0,'rgba(255,236,170,.55)');gl.addColorStop(1,'rgba(255,236,170,0)');g.fillStyle=gl;g.fillRect(0,0,W,H);
+  for(let k=0;k<40;k++){const an=r()*6.28,d=r()*sr*.8;brush(g,r,line(sx+Math.cos(an)*d-sr*.3,sy+Math.sin(an)*d,sx+Math.cos(an)*d+sr*.3,sy+Math.sin(an)*d,r,0,8),sr*.35,p[2],{a:.45,v:20})}
+  const L=4,r0=r()*6,r1=r()*6;
+  for(let l=0;l<L;l++){const t=l/(L-1),base=H*(.5+t*.3),c=mix(mix(mix(p[1],p[0],.3),p[3],.25+.75*t),p[4],t*t*.85),P=[];
+   for(let i=0;i<=60;i++){const x=W*i/60;P.push([x,base-H*(.03+.05*(1-t))*(Math.sin(x/W*(2+l)*3.14+r0+l)+.5*Math.sin(x/W*(5+l)*3.14+r1))-H*.01*r()])}
+   g.fillStyle=c;g.beginPath();g.moveTo(0,H);P.forEach(q=>g.lineTo(q[0],q[1]));g.lineTo(W,H);g.closePath();g.fill();
+   for(let s=0;s<7;s++)brush(g,r,P.map(([x,y])=>[x,y+H*.008+s*H*.025+(r()-.5)*2]),W*.026,c,{a:.28,v:34})}
+ },
+ calli(g,W,H,r,p){
+  g.fillStyle=p[0];g.fillRect(0,0,W,H);
+  for(let y=0;y<H;y+=W*.025)brush(g,r,line(-10,y,W+10,y,r,0),W*.05,p[0],{a:.4,v:14});
+  const M=3+(r()*3|0);
+  for(let m=0;m<M;m++){const pt=()=>[W*(.08+r()*.84),H*(.08+r()*.84)],P=bez(pt(),pt(),pt(),pt(),150),w=W*(.04+r()*.09);
+   brush(g,r,P,w,p[1],{a:.92,v:10,press:true,dry:t=>t>.55?(t-.55)*1.5:.015});
+   for(let k=0;k<12;k++){const q=P[r()*P.length|0];g.fillStyle=col(p[1],r,6,.8);g.beginPath();g.arc(q[0]+(r()-.5)*w*2.5,q[1]+(r()-.5)*w*2.5,W*.002*(1+r()*3),0,6.28);g.fill()}}
+  const s=W*.05,x=W*.88-s,y=H*.9-s;g.fillStyle=p[2];g.fillRect(x,y,s,s);g.fillStyle=p[0];for(let k=0;k<5;k++)g.fillRect(x+s*(.15+r()*.55),y+s*(.15+r()*.55),s*.12,s*(.15+r()*.2));
+ }
+};
+const CACHE={};
+function render(w,L){try{return render0(w,L)}catch(e){return ''}}
+function render0(w,L){const k=w.f+'-'+w.j+'-'+L;if(CACHE[k])return CACHE[k];
+ const cw=w.w>=w.h?L:Math.round(L*w.w/w.h),ch=w.w>=w.h?Math.round(L*w.h/w.w):L,c=document.createElement('canvas');c.width=cw;c.height=ch;
+ const g=c.getContext('2d',{willReadFrequently:true});G[w.a.st](g,cw,ch,R(w.sd),w.a.p);grain(g,cw,ch,L>300?13:7,w.a.st!=='lines');
+ return CACHE[k]=c.toDataURL('image/jpeg',.88)}
+let qTok=0;
+function queue(list){const tok=++qTok;let i=0;const step=()=>{if(tok!==qTok||i>=list.length)return;const [el,w,L]=list[i++];el.src=render(w,L);el.classList.add('in');setTimeout(step,10)};setTimeout(step,30)}
+
+
+
+
+
+
+/* ================= 3D walk-through ================= */
+const W3=6.4,H3=3.5,SP=4.8,EYE=1.62,DIST=2.55;
+const fxOf=(a,w)=>w.m.includes('کاغذ')?'paper':a.fr;
+const renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.6:2));
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;
+const camera=new THREE.PerspectiveCamera(58,1,.05,90);
+const loader=new THREE.TextureLoader();
+const ANI=renderer.capabilities.getMaxAnisotropy();
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?74:56;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+
+let scene=null,stops=[],picks=[],floorN=1,idx=0,moving=null,look=new THREE.Vector3(),yaw=0,pitch=0,yawT=0,pitchT=0;
+const C3=h=>new THREE.Color(h);
+const tex=(c,rep)=>{const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=ANI;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t};
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const fnt=(wt,px)=>`${wt} ${px}px Vazirmatn, Tahoma, sans-serif`;
+function wrap(g,text,maxW){const out=[];let line='';String(text).split(/\s+/).forEach(wd=>{const tt=line?line+' '+wd:wd;if(g.measureText(tt).width>maxW&&line){out.push(line);line=wd}else line=tt});if(line)out.push(line);return out}
+function setDir(g,w,pad){const rtl=L==='fa';g.direction=rtl?'rtl':'ltr';g.textAlign=rtl?'right':'left';g.textBaseline='alphabetic';return rtl?w-pad:pad}
+function engr(g,s,x,y,color,lt){g.fillStyle=lt?'rgba(255,255,255,.3)':'rgba(0,0,0,.28)';g.fillText(s,x,y+(lt?1:-1));g.fillStyle=color;g.fillText(s,x,y)}
+
+/* materials helpers */
+const std=(color,rough,metal)=>new THREE.MeshStandardMaterial({color:C3(color),roughness:rough===undefined?.9:rough,metalness:metal||0});
+
+function planks(a){const c=cv(1024,1024),g=c.getContext('2d'),r=R(a.f*77);const grd=g.createLinearGradient(0,0,0,1024);grd.addColorStop(0,a.g1);grd.addColorStop(1,a.g2);g.fillStyle=grd;g.fillRect(0,0,1024,1024);
+ for(let y=0;y<1024;y+=128){for(let x=-(y/128%2)*256;x<1024;x+=512){g.fillStyle=r()<.5?`rgba(255,255,255,${(.02+r()*.05).toFixed(3)})`:`rgba(0,0,0,${(.03+r()*.07).toFixed(3)})`;g.fillRect(x,y,512,128);g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=2;g.strokeRect(x,y,512,128)}}
+ for(let i=0;i<2600;i++){g.strokeStyle=`rgba(0,0,0,${(r()*.06).toFixed(3)})`;g.lineWidth=1;const y=r()*1024,x=r()*1024;g.beginPath();g.moveTo(x,y);g.lineTo(x+40+r()*120,y+(r()-.5)*3);g.stroke()}
+ return c}
+function plaster(a){const c=cv(512,512),g=c.getContext('2d');g.fillStyle='#808080';g.fillRect(0,0,512,512);const id=g.getImageData(0,0,512,512),d=id.data;for(let i=0;i<d.length;i+=4){const n=128+(Math.random()-.5)*26;d[i]=d[i+1]=d[i+2]=n}g.putImageData(id,0,0);return c}
+
+/* text panels drawn onto the wall */
+function textMesh(draw,cw,ch,wm){const c=cv(cw,ch),g=c.getContext('2d');draw(g,cw,ch);const m=new THREE.Mesh(new THREE.PlaneGeometry(wm,wm*ch/cw),new THREE.MeshStandardMaterial({map:tex(c),transparent:true,roughness:.85,depthWrite:false}));return m}
+
+/* objects */
+function plinth(a,lt){const g=new THREE.Group(),pc=mix(a.wall,'#ffffff',lt?.35:.14);const b=new THREE.Mesh(new THREE.BoxGeometry(.42,1,.42),std(pc,.85));b.position.y=.5;g.add(b);return g}
+function vessel(kind,a,lt){const pts=kind==='jar'?[[0,0],[.07,0],[.1,.015],[.15,.07],[.17,.15],[.15,.25],[.1,.31],[.062,.33],[.066,.36],[0,.36]]:kind==='tall'?[[0,0],[.06,0],[.09,.05],[.1,.2],[.08,.38],[.045,.5],[.04,.56],[.055,.6],[0,.6]]:[[0,0],[.08,0],[.16,.04],[.21,.1],[.22,.12],[0,.12]];
+ const geo=new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),48);const col=kind==='bowl'?mix(a.acc,'#2a2420',.35):mix('#ece6d8',a.wall,.18);
+ return new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:C3(col),roughness:kind==='tall'?.6:.28,metalness:0}))}
+function tree(a){const g=new THREE.Group();const pot=new THREE.Mesh(new THREE.CylinderGeometry(.26,.21,.48,40),std(mix(a.wall,'#17120e',.6),.5));pot.position.y=.24;g.add(pot);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,1.3,10),std('#5a4636',.9));trunk.position.y=1.1;g.add(trunk);
+ const r=R(a.f*311),lv=['#6f7f5c','#86956f','#5a6a4c','#9aa883'],leaf=new THREE.SphereGeometry(1,8,6);
+ for(let i=0;i<220;i++){const m=new THREE.Mesh(leaf,std(lv[r()*4|0],.8));const ang=r()*Math.PI*2,rad=Math.sqrt(r())*.55;m.position.set(Math.cos(ang)*rad,1.35+r()*.95,Math.sin(ang)*rad);m.scale.set(.06,.012,.022);m.rotation.set(r()*3,r()*3,r()*3);g.add(m)}
+ return g}
+function bench(a){const g=new THREE.Group(),wd=mix(a.wall,'#3a2a1f',.72);const s=new THREE.Mesh(new THREE.BoxGeometry(1.7,.07,.44),std(wd,.55));s.position.y=.45;g.add(s);
+ [-.72,.72].forEach(x=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.06,.42,.4),std(mix(wd,'#000000',.4),.6));l.position.set(x,.21,0);g.add(l)});return g}
+function softShadow(w,h){const c=cv(256,256),g=c.getContext('2d'),grd=g.createRadialGradient(128,128,20,128,128,128);grd.addColorStop(0,'rgba(0,0,0,.55)');grd.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=grd;g.fillRect(0,0,256,256);
+ return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}))}
+
+function addSpot(x,z,tx,ty,tz,I){const s=new THREE.SpotLight(0xfff0d8,I,9,.42,.85,1.6);s.position.set(x,H3-.18,z);s.target.position.set(tx,ty,tz);scene.add(s,s.target);
+ const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,.16,20),std('#141414',.4,.6));lamp.position.set(x,H3-.12,z);lamp.lookAt(tx,ty,tz);lamp.rotateX(Math.PI/2);scene.add(lamp)}
+
+function disposeScene(){if(!scene)return;scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){[].concat(o.material).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}})}
+
+function build(f){
+ disposeScene();floorN=f;const a=A[f-1],lt=lum(a.wall)>.5,lc=a.lc;
+ document.documentElement.style.setProperty('--lc',lc);
+ scene=new THREE.Scene();const bg=C3(mix(a.wall,'#000000',.6));scene.background=bg;scene.fog=new THREE.Fog(bg,16,44);
+ const seq=[{k:'intro'},{k:'w',w:a.W[0]},{k:'w',w:a.W[1],bench:1},{k:'txt'},{k:'w',w:a.W[2]},{k:'qt'},{k:'w',w:a.W[3],bench:1},{k:'w',w:a.W[4]},{k:'end'}];
+ const n=seq.length,Lc=SP*(n-1);
+ /* room */
+ const wallMat=new THREE.MeshStandardMaterial({color:C3(a.wall),roughness:.95,bumpMap:tex(plaster(a),[Lc/2,H3/2]),bumpScale:.002});
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(Lc,W3),new THREE.MeshStandardMaterial({map:tex(planks(a),[Lc/3.2,W3/3.2]),roughness:.42,metalness:.05}));floor.rotation.x=-Math.PI/2;floor.position.set(Lc/2,0,0);scene.add(floor);
+ const ceil=new THREE.Mesh(new THREE.PlaneGeometry(Lc,W3),std(mix(a.wall,'#000000',.25),1));ceil.rotation.x=Math.PI/2;ceil.position.set(Lc/2,H3,0);scene.add(ceil);
+ [[-1,0],[1,Math.PI]].forEach(([s,ry])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(Lc,H3),wallMat);m.position.set(Lc/2,H3/2,s*W3/2);m.rotation.y=ry;scene.add(m);
+  const bb=new THREE.Mesh(new THREE.BoxGeometry(Lc,.1,.02),std(mix(a.wall,'#000000',.35),.7));bb.position.set(Lc/2,.05,s*(W3/2-.01));scene.add(bb);
+  const rail=new THREE.Mesh(new THREE.BoxGeometry(Lc,.018,.025),std('#121212',.5,.4));rail.position.set(Lc/2,H3-.05,s*(W3/2-1.45));scene.add(rail)});
+ [[0,Math.PI/2],[Lc,-Math.PI/2]].forEach(([x,ry])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(W3,H3),wallMat);m.position.set(x,H3/2,0);m.rotation.y=ry;scene.add(m)});
+ scene.add(new THREE.AmbientLight(0xffffff,lt?.3:.2));scene.add(new THREE.HemisphereLight(0xfff4e2,C3(a.g2),lt?.22:.16));
+ const I=lt?1.1:1.6;
+ stops=[];picks=[];
+ seq.forEach((it,i)=>{
+  if(it.k==='intro'){
+   const m=textMesh((g,w,h)=>{const x=setDir(g,w,80);g.font=fnt(300,64);engr(g,t(`طبقه‌ی ${FA(f)}`,`Floor ${f}`),x,170,lc,lt);g.font=fnt(200,190);engr(g,NM(a),x,390,lc,lt);g.font=fnt(400,54);engr(g,DS(a),x,500,lc,lt)},2048,620,4.2);
+   m.position.set(.02,1.95,0);m.rotation.y=Math.PI/2;scene.add(m);addSpot(1.3,0,0,1.8,0,I*.8);
+   const tr=tree(a);tr.position.set(.9,0,-W3/2+.75);scene.add(tr);
+   stops.push({k:'intro',name:t('معرفی هنرمند','Artist introduction'),pos:new THREE.Vector3(SP*.82,EYE,0),look:new THREE.Vector3(0,1.75,0)});return}
+  if(it.k==='end'){const nx=A[f]||null;
+   const m=textMesh((g,w,h)=>{const x=setDir(g,w,80);g.font=fnt(400,58);engr(g,t(`پایان طبقه‌ی ${FA(f)}`,`End of floor ${f}`),x,140,lc,lt);g.font=fnt(200,150);engr(g,nx?t(`طبقه‌ی ${FA(nx.f)}`,`Floor ${nx.f}`):t('بالاترین طبقه','Top floor'),x,330,lc,lt);if(nx){g.font=fnt(300,80);engr(g,NM(nx),x,450,lc,lt)}},2048,560,3.8);
+   m.position.set(Lc-.02,1.9,0);m.rotation.y=-Math.PI/2;scene.add(m);addSpot(Lc-1.3,0,Lc,1.8,0,I*.8);
+   stops.push({k:'end',name:nx?t('طبقه‌ی بعد','Next floor'):t('پایان طبقه','End of floor'),pos:new THREE.Vector3(Lc-SP*.82,EYE,0),look:new THREE.Vector3(Lc,1.75,0),next:nx});return}
+  const x=SP*i,s=i%2?-1:1,wz=s*W3/2,ry=s<0?0:Math.PI,grp=new THREE.Group();grp.position.set(x,0,wz-s*.005);grp.rotation.y=ry;scene.add(grp);
+  const stop={k:it.k,pos:new THREE.Vector3(x,EYE,wz-s*DIST),look:new THREE.Vector3(x,1.5,wz)};
+  if(it.k==='w'){const w=it.w,wm=w.w/100,hm=w.h/100,fr=fxOf(a,w),cy=1.5;
+   const ft=fr==='paper'?.045:fr==='oak'?.04:fr==='black'?.03:0,mt=fr==='paper'?.09:fr==='black'?.012:0,fd=fr==='none'?.04:.05;
+   const fc=fr==='paper'?'#f3f1ec':fr==='oak'?'#9a7047':fr==='black'?'#121212':mix(w.a.p[0],'#000000',.25);
+   const sh=softShadow(wm+2*(ft+mt)+.5,hm+2*(ft+mt)+.5);sh.position.set(.02,cy-.08,.003);grp.add(sh);
+   const frame=new THREE.Mesh(new THREE.BoxGeometry(wm+2*(ft+mt),hm+2*(ft+mt),fd),std(fc,fr==='black'?.4:.6));frame.position.set(0,cy,fd/2+.004);grp.add(frame);
+   if(mt){const mat=new THREE.Mesh(new THREE.PlaneGeometry(wm+2*mt,hm+2*mt),std(fr==='black'?'#050505':'#fbfaf6',.95));mat.position.set(0,cy,fd+.006);grp.add(mat)}
+   const art=new THREE.Mesh(new THREE.PlaneGeometry(wm,hm),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.75}));art.position.set(0,cy,fd+.009);grp.add(art);
+   const url=render(w,1000);if(url)loader.load(url,tx=>{tx.encoding=THREE.sRGBEncoding;tx.anisotropy=ANI;art.material.map=tx;art.material.needsUpdate=true});
+   art.userData.stop=i;picks.push(art);
+   const lbl=textMesh((g,cw,ch)=>{const x2=setDir(g,cw,24);g.font=fnt(500,40);engr(g,NM(a),x2,62,lc,lt);g.font=fnt(400,36);engr(g,Q(WT(w))+C()+Y(w.y),x2,116,lc,lt);g.font=fnt(400,30);engr(g,WM(w),x2,170,lc,lt);engr(g,`${FA(w.h)} × ${FA(w.w)} ${t('سانتی‌متر','cm')}`,x2,214,lc,lt);g.font=fnt(500,30);engr(g,(w.sale?'● ':'○ ')+(w.sale?t('موجود برای فروش','Available for sale'):t('فقط برای نمایش','Display only')),x2,276,lc,lt)},680,300,.5);
+   const ldir=L==='fa'?-1:1;lbl.position.set(ldir*(wm/2+ft+mt+.42),1.32,.01);grp.add(lbl);
+   addSpot(x,wz-s*1.55,x,cy,wz,I);
+   if(it.bench){const b=bench(a);b.position.set(x,0,wz-s*(DIST-.55));scene.add(b)}
+   Object.assign(stop,{w,name:Q(WT(w)),cam:Math.max(DIST,hm*1.25+1.1)});stop.pos.z=wz-s*stop.cam}
+  if(it.k==='txt'){const m=textMesh((g,w,h)=>{const x2=setDir(g,w,60);g.font=fnt(400,46);engr(g,t('درباره‌ی هنرمند','About the artist'),x2,90,lc,lt);g.font=fnt(200,120);engr(g,NM(a),x2,235,lc,lt);
+    g.font=fnt(300,56);let y=360;wrap(g,ST(a),w-120).forEach(l=>{engr(g,l,x2,y,lc,lt);y+=86});y+=30;g.font=fnt(400,46);wrap(g,t(a.bio[0],a.bio[1]),w-120).forEach(l=>{engr(g,l,x2,y,lc,lt);y+=72})},2048,1500,3.4);
+   m.position.set(0,1.72,.01);grp.add(m);addSpot(x,wz-s*1.55,x,1.7,wz,I*.85);stop.name=t('درباره‌ی هنرمند','About the artist');stop.look.y=1.7;stop.pos.z=wz-s*3.1}
+  if(it.k==='qt'){const m=textMesh((g,w,h)=>{const x2=setDir(g,w,60);g.font=fnt(300,260);engr(g,'“',x2,230,lc,lt);g.font=fnt(200,118);let y=380;wrap(g,t(a.bio[2],a.bio[3]),w-120).forEach(l=>{engr(g,l,x2,y,lc,lt);y+=160});g.font=fnt(400,50);engr(g,NM(a),x2,y+40,lc,lt)},2048,1000,3.4);
+   m.position.set(0,1.72,.01);grp.add(m);addSpot(x,wz-s*1.55,x,1.7,wz,I*.85);
+   const p=plinth(a,lt),v=vessel('jar',a,lt);p.position.set(x+(L==='fa'?1:-1)*2.15,0,wz-s*.55);v.position.set(p.position.x,1,p.position.z);v.scale.setScalar(1.15);scene.add(p,v);addSpot(p.position.x,wz-s*1.3,p.position.x,1.1,p.position.z,I*.6);
+   stop.name=t('از زبان هنرمند',"In the artist's words");stop.look.y=1.7;stop.pos.z=wz-s*3}
+  stops.push(stop)});
+ /* objects between stops */
+ const deco=[[SP*2.5,-1,'tall'],[SP*4.5,1,'bowl'],[SP*6.5,1,'tall']];
+ deco.forEach(([x,s,k])=>{const p=plinth(a,lt),v=vessel(k,a,lt);p.position.set(x,0,s*(W3/2-.55));v.position.set(x,1,p.position.z);scene.add(p,v);addSpot(x,s*(W3/2-1.4),x,1.1,p.position.z,I*.55)});
+ const tr2=tree(a);tr2.position.set(Lc-.9,0,W3/2-.75);scene.add(tr2);
+ idx=0;camera.position.copy(stops[0].pos);look.copy(stops[0].look);yaw=pitch=yawT=pitchT=0;
+ ui();
+}
+
+/* ---------- movement ---------- */
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+function goTo(i){i=Math.max(0,Math.min(stops.length-1,i));if(i===idx&&!moving)return;const a=stops[i],p0=camera.position.clone(),l0=look.clone();
+ const mid=new THREE.Vector3((p0.x+a.pos.x)/2,EYE,(p0.z+a.pos.z)/2*.2);const curve=new THREE.CatmullRomCurve3([p0,mid,a.pos.clone()]);
+ const d=p0.distanceTo(a.pos);moving={curve,l0,l1:a.look.clone(),t0:performance.now(),dur:Math.min(2800,Math.max(1200,d*420)),steps:Math.max(2,Math.round(d/0.75))};
+ idx=i;yawT=pitchT=0;card(false);ui()}
+function step(now){try{step1(now)}catch(err){moving=null}if(scene)renderer.render(scene,camera);requestAnimationFrame(step)}
+function step1(now){if(moving){const k=Math.max(0,Math.min(1,(now-moving.t0)/moving.dur)),e=Math.max(0,Math.min(1,ease(k)));camera.position.copy(moving.curve.getPoint(e));camera.position.y=EYE+Math.sin(e*Math.PI*moving.steps)*.018*(1-Math.abs(2*e-1)*.3);look.lerpVectors(moving.l0,moving.l1,ease(Math.min(1,k*1.15)));if(k>=1){moving=null;card(true)}}
+ yaw+=(yawT-yaw)*.08;pitch+=(pitchT-pitch)*.08;
+ const dir=look.clone().sub(camera.position),right=new THREE.Vector3().crossVectors(dir,camera.up).normalize();
+ camera.lookAt(look.clone().addScaledVector(right,yaw).add(new THREE.Vector3(0,pitch,0)));
+}
+
+/* ---------- input ---------- */
+const cvs=$('#c');let drag=null;
+cvs.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw:yawT,pitch:pitchT,t:performance.now(),moved:false};cvs.setPointerCapture(e.pointerId);hideHint()});
+cvs.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>6)drag.moved=true;yawT=Math.max(-1.6,Math.min(1.6,drag.yaw-dx*.006));pitchT=Math.max(-.7,Math.min(.7,drag.pitch+dy*.004))});
+cvs.addEventListener('pointerup',e=>{if(!drag)return;const dx=e.clientX-drag.x,dt=performance.now()-drag.t;
+ if(!drag.moved){const r=cvs.getBoundingClientRect(),m=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(m,camera);const hit=rc.intersectObjects(picks)[0];if(hit)goTo(hit.object.userData.stop)}
+ else if(dt<350&&Math.abs(dx)>90){yawT=pitchT=0;goTo(idx+((dx<0)===(L!=='fa')?1:-1))}
+ drag=null});
+let wl=0;cvs.addEventListener('wheel',e=>{e.preventDefault();const now=performance.now();if(now-wl<900||Math.abs(e.deltaY)<8)return;wl=now;goTo(idx+(e.deltaY>0?1:-1))},{passive:false});
+addEventListener('keydown',e=>{const nk=L==='fa'?'ArrowLeft':'ArrowRight',pk=L==='fa'?'ArrowRight':'ArrowLeft';if(e.key===nk||e.key==='ArrowUp'){goTo(idx+1)}if(e.key===pk||e.key==='ArrowDown'){goTo(idx-1)}if(e.key==='Escape')$('#menu').hidden=true});
+$('#nxt').onclick=()=>goTo(idx+1);$('#prv').onclick=()=>goTo(idx-1);
+
+/* ---------- interface ---------- */
+let hintShown=false;function hideHint(){$('#hint').style.opacity=0}
+function card(on){const c=$('#card'),s=stops[idx];if(!on||!s||s.k!=='w'&&s.k!=='end'){c.classList.add('off');return}
+ if(s.k==='end'){c.innerHTML=s.next?`<div class="a">${t(`طبقه‌ی ${FA(s.next.f)}`,`Floor ${s.next.f}`)}</div><h3>${NM(s.next)}</h3><p>${DS(s.next)}</p><a class="go" href="#floor-${s.next.f}">${t('رفتن به طبقه‌ی بعد','Go to the next floor')}</a>`:`<h3>${t('بالاترین طبقه','Top floor')}</h3><a class="go" href="index.html">${t('بازگشت به لابی','Back to the lobby')}</a>`;c.classList.remove('off');return}
+ const w=s.w;c.innerHTML=`<div class="a">${NM(w.a)}</div><h3>${WT(w)}</h3><p>${Y(w.y)} · ${WM(w)}<br>${FA(w.h)} × ${FA(w.w)} ${t('سانتی‌متر','cm')}</p>${w.sale?`<span class="tag"><i></i>${t('موجود برای فروش','Available for sale')}</span>`:`<span class="tag nfs"><i></i>${t('فقط برای نمایش','Display only')}</span>`}<a class="go" href="index.html#floor-${w.f}-work-${w.j}">${w.sale?t('جزئیات و استعلام قیمت','Details and price enquiry'):t('جزئیات و شناسنامه','Details and record')}</a>`;c.classList.remove('off')}
+function ui(){const a=A[floorN-1];root.dir=L==='fa'?'rtl':'ltr';root.lang=L;document.title=t('ایوان، سه‌بعدی','Eyvan 3D');
+ $('#bname').textContent=t('ایوان','Eyvan');$('#bsub').textContent=t('بازگشت به لابی','Back to the lobby');$('#badge').textContent=t('نسخه‌ی آزمایشی سه‌بعدی','3D preview');
+ $('#flt').textContent=t(`طبقه‌ی ${FA(floorN)} · ${a.n}`,`Floor ${floorN} · ${a.e.n}`);$('#lng').textContent=t('EN','فا');
+ $('#prv').textContent=t('→','←');$('#nxt').textContent=t('←','→');const s=stops[idx];$('#wt').textContent=s?s.name:'';$('#wc').textContent=t(`${FA(idx+1)} از ${FA(stops.length)}`,`${idx+1} of ${stops.length}`);
+ $('#prv').disabled=idx<=0;$('#nxt').disabled=idx>=stops.length-1;
+ $('#menu').innerHTML=A.slice().reverse().map(b=>`<button data-f="${b.f}" class="${b.f===floorN?'on':''}"><span class="n">${FA(b.f)}</span><span class="sw" style="background:${b.wall}"></span><span><b>${NM(b)}</b><small>${DS(b)}</small></span></button>`).join('');
+ document.querySelectorAll('#menu button').forEach(b=>b.onclick=()=>{$('#menu').hidden=true;location.hash='floor-'+b.dataset.f});
+ if(!hintShown){hintShown=true;const h=$('#hint');h.textContent=t('برای نگاه کردن بکشید · برای قدم زدن از فلش‌ها یا کلیک روی اثر استفاده کنید','Drag to look around · Use the arrows, or tap a work, to walk');setTimeout(hideHint,5200)}}
+$('#fl').onclick=e=>{e.stopPropagation();const m=$('#menu');m.hidden=!m.hidden};
+addEventListener('pointerdown',e=>{const m=$('#menu');if(!m.hidden&&!m.contains(e.target)&&e.target.closest('#fl')===null)m.hidden=true});
+$('#lng').onclick=()=>{L=L==='fa'?'en':'fa';try{localStorage.setItem('eyvan-lang',L)}catch(e){}switchFloor(floorN,true)};
+
+/* ---------- floors ---------- */
+const root=$('#root');
+function switchFloor(f,quick){const v=$('#veil');$('#vt').textContent=NM(A[f-1]);$('#vs').textContent=t(`طبقه‌ی ${FA(f)}`,`Floor ${f}`);v.classList.remove('off');
+ setTimeout(()=>{build(f);setTimeout(()=>v.classList.add('off'),250)},quick?150:650)}
+function route(){const m=location.hash.match(/^#floor-(\d)/),f=m&&A[m[1]-1]?+m[1]:1;if(scene&&f===floorN)return;switchFloor(f)}
+addEventListener('hashchange',route);
+const fontsReady=document.fonts&&document.fonts.load?Promise.all([document.fonts.load(fnt(200,40)),document.fonts.load(fnt(400,40)),document.fonts.load(fnt(300,40)),document.fonts.load(fnt(500,40))]).catch(()=>0):Promise.resolve();
+Promise.race([fontsReady,new Promise(r=>setTimeout(r,2500))]).then(()=>{route();requestAnimationFrame(step)});
+}
+</script>
