@@ -364,14 +364,14 @@ const fxOf=(a,w)=>w.m.includes('کاغذ')?'paper':a.fr;
 const renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.6:2));
 renderer.outputEncoding=THREE.sRGBEncoding;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
 const camera=new THREE.PerspectiveCamera(58,1,.05,90);
 const loader=new THREE.TextureLoader();
 const ANI=renderer.capabilities.getMaxAnisotropy();
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?74:56;camera.updateProjectionMatrix()}
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?66:54;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
-let scene=null,stops=[],picks=[],floorN=1,idx=0,moving=null,look=new THREE.Vector3(),yaw=0,pitch=0,yawT=0,pitchT=0;
+let lastNar=null,scene=null,stops=[],picks=[],floorN=1,idx=0,moving=null,look=new THREE.Vector3(),yaw=0,pitch=0,yawT=0,pitchT=0;
 const C3=h=>new THREE.Color(h);
 const tex=(c,rep)=>{const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=ANI;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t};
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -390,7 +390,9 @@ function planks(a){const c=cv(1024,1024),g=c.getContext('2d'),r=R(a.f*77);const 
 function plaster(a){const c=cv(512,512),g=c.getContext('2d');g.fillStyle='#808080';g.fillRect(0,0,512,512);const id=g.getImageData(0,0,512,512),d=id.data;for(let i=0;i<d.length;i+=4){const n=128+(Math.random()-.5)*26;d[i]=d[i+1]=d[i+2]=n}g.putImageData(id,0,0);return c}
 
 /* text panels drawn onto the wall */
-function textMesh(draw,cw,ch,wm){const c=cv(cw,ch),g=c.getContext('2d');draw(g,cw,ch);const m=new THREE.Mesh(new THREE.PlaneGeometry(wm,wm*ch/cw),new THREE.MeshStandardMaterial({map:tex(c),transparent:true,roughness:.85,depthWrite:false}));return m}
+function textMesh(draw,cw,wm){const c0=cv(cw,4096),g0=c0.getContext('2d');const hu=Math.min(4096,Math.ceil(draw(g0,cw)+40));const c=cv(cw,hu);c.getContext('2d').drawImage(c0,0,0);const map=tex(c);
+ const mat=new THREE.MeshStandardMaterial({map,emissive:0xffffff,emissiveMap:map,emissiveIntensity:0,transparent:true,roughness:.85,depthWrite:false});mat.userData.gmax=.6;const m=new THREE.Mesh(new THREE.PlaneGeometry(wm,wm*hu/cw),mat);m.userData.h=wm*hu/cw;return m}
+function lines(g,txt,x,y,maxW,lh,lc,lt){wrap(g,txt,maxW).forEach(l=>{engr(g,l,x,y,lc,lt);y+=lh});return y}
 
 /* objects */
 function plinth(a,lt){const g=new THREE.Group(),pc=mix(a.wall,'#ffffff',lt?.35:.14);const b=new THREE.Mesh(new THREE.BoxGeometry(.42,1,.42),std(pc,.85));b.position.y=.5;g.add(b);return g}
@@ -407,13 +409,13 @@ function bench(a){const g=new THREE.Group(),wd=mix(a.wall,'#3a2a1f',.72);const s
 function softShadow(w,h){const c=cv(256,256),g=c.getContext('2d'),grd=g.createRadialGradient(128,128,20,128,128,128);grd.addColorStop(0,'rgba(0,0,0,.55)');grd.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=grd;g.fillRect(0,0,256,256);
  return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}))}
 
-function addSpot(x,z,tx,ty,tz,I){const s=new THREE.SpotLight(0xfff0d8,I,9,.42,.85,1.6);s.position.set(x,H3-.18,z);s.target.position.set(tx,ty,tz);scene.add(s,s.target);
+function addLamp(x,z,tx,ty,tz){
  const lamp=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,.16,20),std('#141414',.4,.6));lamp.position.set(x,H3-.12,z);lamp.lookAt(tx,ty,tz);lamp.rotateX(Math.PI/2);scene.add(lamp)}
 
 function disposeScene(){if(!scene)return;scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){[].concat(o.material).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}})}
 
 function build(f){
- disposeScene();floorN=f;const a=A[f-1],lt=lum(a.wall)>.5,lc=a.lc;
+ disposeScene();floorN=f;const a=A[f-1],lt=lum(a.wall)>.5,lc=a.lc,nar=camera.aspect<.9;lastNar=nar;
  document.documentElement.style.setProperty('--lc',lc);
  scene=new THREE.Scene();const bg=C3(mix(a.wall,'#000000',.6));scene.background=bg;scene.fog=new THREE.Fog(bg,16,44);
  const seq=[{k:'intro'},{k:'w',w:a.W[0]},{k:'w',w:a.W[1],bench:1},{k:'txt'},{k:'w',w:a.W[2]},{k:'qt'},{k:'w',w:a.W[3],bench:1},{k:'w',w:a.W[4]},{k:'end'}];
@@ -426,50 +428,59 @@ function build(f){
   const bb=new THREE.Mesh(new THREE.BoxGeometry(Lc,.1,.02),std(mix(a.wall,'#000000',.35),.7));bb.position.set(Lc/2,.05,s*(W3/2-.01));scene.add(bb);
   const rail=new THREE.Mesh(new THREE.BoxGeometry(Lc,.018,.025),std('#121212',.5,.4));rail.position.set(Lc/2,H3-.05,s*(W3/2-1.45));scene.add(rail)});
  [[0,Math.PI/2],[Lc,-Math.PI/2]].forEach(([x,ry])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(W3,H3),wallMat);m.position.set(x,H3/2,0);m.rotation.y=ry;scene.add(m)});
- scene.add(new THREE.AmbientLight(0xffffff,lt?.3:.2));scene.add(new THREE.HemisphereLight(0xfff4e2,C3(a.g2),lt?.22:.16));
- const I=lt?1.1:1.6;
+ /* soft even light: no pools; the work in front of you brightens itself */
+ scene.add(new THREE.AmbientLight(0xffffff,lt?.62:.55));scene.add(new THREE.HemisphereLight(0xfff4e2,C3(a.g2),lt?.4:.38));
+ const sun=new THREE.DirectionalLight(0xfff3e0,lt?.35:.32);sun.position.set(Lc*.3,8,2);scene.add(sun);
  stops=[];picks=[];
+ const tw=nar?1300:2048,ww=nar?2.3:3.6;
  seq.forEach((it,i)=>{
-  if(it.k==='intro'){
-   const m=textMesh((g,w,h)=>{const x=setDir(g,w,80);g.font=fnt(300,64);engr(g,t(`طبقه‌ی ${FA(f)}`,`Floor ${f}`),x,170,lc,lt);g.font=fnt(200,190);engr(g,NM(a),x,390,lc,lt);g.font=fnt(400,54);engr(g,DS(a),x,500,lc,lt)},2048,620,4.2);
-   m.position.set(.02,1.95,0);m.rotation.y=Math.PI/2;scene.add(m);addSpot(1.3,0,0,1.8,0,I*.8);
-   const tr=tree(a);tr.position.set(.9,0,-W3/2+.75);scene.add(tr);
-   stops.push({k:'intro',name:t('معرفی هنرمند','Artist introduction'),pos:new THREE.Vector3(SP*.82,EYE,0),look:new THREE.Vector3(0,1.75,0)});return}
-  if(it.k==='end'){const nx=A[f]||null;
-   const m=textMesh((g,w,h)=>{const x=setDir(g,w,80);g.font=fnt(400,58);engr(g,t(`پایان طبقه‌ی ${FA(f)}`,`End of floor ${f}`),x,140,lc,lt);g.font=fnt(200,150);engr(g,nx?t(`طبقه‌ی ${FA(nx.f)}`,`Floor ${nx.f}`):t('بالاترین طبقه','Top floor'),x,330,lc,lt);if(nx){g.font=fnt(300,80);engr(g,NM(nx),x,450,lc,lt)}},2048,560,3.8);
-   m.position.set(Lc-.02,1.9,0);m.rotation.y=-Math.PI/2;scene.add(m);addSpot(Lc-1.3,0,Lc,1.8,0,I*.8);
-   stops.push({k:'end',name:nx?t('طبقه‌ی بعد','Next floor'):t('پایان طبقه','End of floor'),pos:new THREE.Vector3(Lc-SP*.82,EYE,0),look:new THREE.Vector3(Lc,1.75,0),next:nx});return}
+  if(it.k==='intro'||it.k==='end'){const nx=it.k==='end'?(A[f]||null):null,cw=nar?1300:2048,wm=nar?2.4:4;
+   const m=textMesh((g,w)=>{const x=setDir(g,w,70);let y;if(it.k==='intro'){g.font=fnt(300,64);engr(g,t(`طبقه‌ی ${FA(f)}`,`Floor ${f}`),x,110,lc,lt);g.font=fnt(200,180);y=lines(g,NM(a),x,300,w-140,190,lc,lt);g.font=fnt(400,54);engr(g,DS(a),x,y+10,lc,lt);return y+10}
+    g.font=fnt(400,58);engr(g,t(`پایان طبقه‌ی ${FA(f)}`,`End of floor ${f}`),x,100,lc,lt);g.font=fnt(200,150);engr(g,nx?t(`طبقه‌ی ${FA(nx.f)}`,`Floor ${nx.f}`):t('بالاترین طبقه','Top floor'),x,270,lc,lt);y=270;if(nx){g.font=fnt(300,80);y=lines(g,NM(nx),x,390,w-140,96,lc,lt)-96}return y},cw,wm);
+   const wx=it.k==='intro'?.02:Lc-.02;m.position.set(wx,1.75,0);m.rotation.y=it.k==='intro'?Math.PI/2:-Math.PI/2;scene.add(m);addLamp(it.k==='intro'?1.3:Lc-1.3,0,wx,1.8,0);
+   const tr=tree(a);tr.position.set(it.k==='intro'?.9:Lc-.9,0,it.k==='intro'?-W3/2+.75:W3/2-.75);scene.add(tr);
+   stops.push({k:it.k,next:nx,mats:[m.material],glow:0,fit:{w:wm,h:m.userData.h,cy:1.75},wx,ax:'x',name:it.k==='intro'?t('معرفی هنرمند','Artist introduction'):(nx?t('طبقه‌ی بعد','Next floor'):t('پایان طبقه','End of floor'))});return}
   const x=SP*i,s=i%2?-1:1,wz=s*W3/2,ry=s<0?0:Math.PI,grp=new THREE.Group();grp.position.set(x,0,wz-s*.005);grp.rotation.y=ry;scene.add(grp);
-  const stop={k:it.k,pos:new THREE.Vector3(x,EYE,wz-s*DIST),look:new THREE.Vector3(x,1.5,wz)};
-  if(it.k==='w'){const w=it.w,wm=w.w/100,hm=w.h/100,fr=fxOf(a,w),cy=1.5;
-   const ft=fr==='paper'?.045:fr==='oak'?.04:fr==='black'?.03:0,mt=fr==='paper'?.09:fr==='black'?.012:0,fd=fr==='none'?.04:.05;
+  const stop={k:it.k,x,s,wz,ax:'z',mats:[],glow:0};
+  if(it.k==='w'){const w=it.w,wm=w.w/100,hm=w.h/100,fr=fxOf(a,w),cy=nar?1.62:1.5;
+   const ft=fr==='paper'?.045:fr==='oak'?.04:fr==='black'?.03:0,mt=fr==='paper'?.09:fr==='black'?.012:0,fd=fr==='none'?.04:.05,ow=wm+2*(ft+mt),oh=hm+2*(ft+mt);
    const fc=fr==='paper'?'#f3f1ec':fr==='oak'?'#9a7047':fr==='black'?'#121212':mix(w.a.p[0],'#000000',.25);
-   const sh=softShadow(wm+2*(ft+mt)+.5,hm+2*(ft+mt)+.5);sh.position.set(.02,cy-.08,.003);grp.add(sh);
-   const frame=new THREE.Mesh(new THREE.BoxGeometry(wm+2*(ft+mt),hm+2*(ft+mt),fd),std(fc,fr==='black'?.4:.6));frame.position.set(0,cy,fd/2+.004);grp.add(frame);
+   const sh=softShadow(ow+.5,oh+.5);sh.position.set(.02,cy-.08,.003);grp.add(sh);
+   const frame=new THREE.Mesh(new THREE.BoxGeometry(ow,oh,fd),std(fc,fr==='black'?.4:.6));frame.position.set(0,cy,fd/2+.004);grp.add(frame);
    if(mt){const mat=new THREE.Mesh(new THREE.PlaneGeometry(wm+2*mt,hm+2*mt),std(fr==='black'?'#050505':'#fbfaf6',.95));mat.position.set(0,cy,fd+.006);grp.add(mat)}
-   const art=new THREE.Mesh(new THREE.PlaneGeometry(wm,hm),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.75}));art.position.set(0,cy,fd+.009);grp.add(art);
-   const url=render(w,1000);if(url)loader.load(url,tx=>{tx.encoding=THREE.sRGBEncoding;tx.anisotropy=ANI;art.material.map=tx;art.material.needsUpdate=true});
+   const am=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.75,emissive:0xffffff,emissiveIntensity:0});am.userData.gmax=.32;am.userData.dim=1;
+   const art=new THREE.Mesh(new THREE.PlaneGeometry(wm,hm),am);art.position.set(0,cy,fd+.009);grp.add(art);
+   const url=render(w,1000);if(url)loader.load(url,tx=>{tx.encoding=THREE.sRGBEncoding;tx.anisotropy=ANI;am.map=tx;am.emissiveMap=tx;am.needsUpdate=true});
    art.userData.stop=i;picks.push(art);
-   const lbl=textMesh((g,cw,ch)=>{const x2=setDir(g,cw,24);g.font=fnt(500,40);engr(g,NM(a),x2,62,lc,lt);g.font=fnt(400,36);engr(g,Q(WT(w))+C()+Y(w.y),x2,116,lc,lt);g.font=fnt(400,30);engr(g,WM(w),x2,170,lc,lt);engr(g,`${FA(w.h)} × ${FA(w.w)} ${t('سانتی‌متر','cm')}`,x2,214,lc,lt);g.font=fnt(500,30);engr(g,(w.sale?'● ':'○ ')+(w.sale?t('موجود برای فروش','Available for sale'):t('فقط برای نمایش','Display only')),x2,276,lc,lt)},680,300,.5);
-   const ldir=L==='fa'?-1:1;lbl.position.set(ldir*(wm/2+ft+mt+.42),1.32,.01);grp.add(lbl);
-   addSpot(x,wz-s*1.55,x,cy,wz,I);
+   const lbl=textMesh((g,cw)=>{const x2=setDir(g,cw,24);g.font=fnt(500,40);engr(g,NM(a),x2,62,lc,lt);g.font=fnt(400,36);engr(g,Q(WT(w))+C()+Y(w.y),x2,116,lc,lt);g.font=fnt(400,30);engr(g,WM(w),x2,170,lc,lt);engr(g,`${FA(w.h)} × ${FA(w.w)} ${t('سانتی‌متر','cm')}`,x2,214,lc,lt);g.font=fnt(500,30);engr(g,(w.sale?'● ':'○ ')+(w.sale?t('موجود برای فروش','Available for sale'):t('فقط برای نمایش','Display only')),x2,276,lc,lt);return 276},680,.5);
+   let fw,fh,fcy;
+   if(nar){lbl.position.set(0,cy-oh/2-.08-lbl.userData.h/2,.01);fw=Math.max(ow,.5);fh=oh+.08+lbl.userData.h;fcy=cy+oh/2-fh/2}
+   else{const ldir=L==='fa'?-1:1;lbl.position.set(ldir*(ow/2+.42),1.32,.01);fw=ow+2*(.42+.5);fh=oh;fcy=cy}
+   grp.add(lbl);addLamp(x,wz-s*1.55,x,cy,wz);
    if(it.bench){const b=bench(a);b.position.set(x,0,wz-s*(DIST-.55));scene.add(b)}
-   Object.assign(stop,{w,name:Q(WT(w)),cam:Math.max(DIST,hm*1.25+1.1)});stop.pos.z=wz-s*stop.cam}
-  if(it.k==='txt'){const m=textMesh((g,w,h)=>{const x2=setDir(g,w,60);g.font=fnt(400,46);engr(g,t('درباره‌ی هنرمند','About the artist'),x2,90,lc,lt);g.font=fnt(200,120);engr(g,NM(a),x2,235,lc,lt);
-    g.font=fnt(300,56);let y=360;wrap(g,ST(a),w-120).forEach(l=>{engr(g,l,x2,y,lc,lt);y+=86});y+=30;g.font=fnt(400,46);wrap(g,t(a.bio[0],a.bio[1]),w-120).forEach(l=>{engr(g,l,x2,y,lc,lt);y+=72})},2048,1500,3.4);
-   m.position.set(0,1.72,.01);grp.add(m);addSpot(x,wz-s*1.55,x,1.7,wz,I*.85);stop.name=t('درباره‌ی هنرمند','About the artist');stop.look.y=1.7;stop.pos.z=wz-s*3.1}
-  if(it.k==='qt'){const m=textMesh((g,w,h)=>{const x2=setDir(g,w,60);g.font=fnt(300,260);engr(g,'“',x2,230,lc,lt);g.font=fnt(200,118);let y=380;wrap(g,t(a.bio[2],a.bio[3]),w-120).forEach(l=>{engr(g,l,x2,y,lc,lt);y+=160});g.font=fnt(400,50);engr(g,NM(a),x2,y+40,lc,lt)},2048,1000,3.4);
-   m.position.set(0,1.72,.01);grp.add(m);addSpot(x,wz-s*1.55,x,1.7,wz,I*.85);
-   const p=plinth(a,lt),v=vessel('jar',a,lt);p.position.set(x+(L==='fa'?1:-1)*2.15,0,wz-s*.55);v.position.set(p.position.x,1,p.position.z);v.scale.setScalar(1.15);scene.add(p,v);addSpot(p.position.x,wz-s*1.3,p.position.x,1.1,p.position.z,I*.6);
-   stop.name=t('از زبان هنرمند',"In the artist's words");stop.look.y=1.7;stop.pos.z=wz-s*3}
+   stop.mats=[am,lbl.material];Object.assign(stop,{w,name:Q(WT(w)),fit:{w:fw,h:fh,cy:fcy}})}
+  if(it.k==='txt'){const m=textMesh((g,w)=>{const x2=setDir(g,w,60);g.font=fnt(400,46);engr(g,t('درباره‌ی هنرمند','About the artist'),x2,80,lc,lt);g.font=fnt(200,120);let y=lines(g,NM(a),x2,215,w-120,130,lc,lt)+10;
+    g.font=fnt(300,56);y=lines(g,ST(a),x2,y,w-120,86,lc,lt)+30;g.font=fnt(400,46);return lines(g,t(a.bio[0],a.bio[1]),x2,y,w-120,72,lc,lt)-72},tw,ww);
+   m.position.set(0,1.72,.01);grp.add(m);addLamp(x,wz-s*1.55,x,1.7,wz);stop.mats=[m.material];stop.name=t('درباره‌ی هنرمند','About the artist');stop.fit={w:ww,h:m.userData.h,cy:1.72}}
+  if(it.k==='qt'){const qw=nar?2.2:3.4;const m=textMesh((g,w)=>{const x2=setDir(g,w,60);g.font=fnt(300,240);engr(g,'“',x2,210,lc,lt);g.font=fnt(200,112);let y=lines(g,t(a.bio[2],a.bio[3]),x2,350,w-120,150,lc,lt);g.font=fnt(400,50);engr(g,NM(a),x2,y+10,lc,lt);return y+10},nar?1300:2048,qw);
+   m.position.set(0,1.72,.01);grp.add(m);addLamp(x,wz-s*1.55,x,1.7,wz);
+   const p=plinth(a,lt),v=vessel('jar',a,lt);p.position.set(x+(L==='fa'?1:-1)*(qw/2+.55),0,wz-s*.55);v.position.set(p.position.x,1,p.position.z);v.scale.setScalar(1.15);scene.add(p,v);
+   stop.mats=[m.material];stop.name=t('از زبان هنرمند',"In the artist's words");stop.fit={w:qw,h:m.userData.h,cy:1.72}}
   stops.push(stop)});
  /* objects between stops */
- const deco=[[SP*2.5,-1,'tall'],[SP*4.5,1,'bowl'],[SP*6.5,1,'tall']];
- deco.forEach(([x,s,k])=>{const p=plinth(a,lt),v=vessel(k,a,lt);p.position.set(x,0,s*(W3/2-.55));v.position.set(x,1,p.position.z);scene.add(p,v);addSpot(x,s*(W3/2-1.4),x,1.1,p.position.z,I*.55)});
- const tr2=tree(a);tr2.position.set(Lc-.9,0,W3/2-.75);scene.add(tr2);
- idx=0;camera.position.copy(stops[0].pos);look.copy(stops[0].look);yaw=pitch=yawT=pitchT=0;
+ [[SP*2.5,-1,'tall'],[SP*4.5,1,'bowl'],[SP*6.5,1,'tall']].forEach(([x,s,k])=>{const p=plinth(a,lt),v=vessel(k,a,lt);p.position.set(x,0,s*(W3/2-.55));v.position.set(x,1,p.position.z);scene.add(p,v)});
+ frameAll();
+ idx=0;moving=null;camera.position.copy(stops[0].pos);look.copy(stops[0].look);yaw=pitch=yawT=pitchT=0;
  ui();
 }
+/* place the camera so the whole stop fits the screen, above the card and bar */
+function frameStop(st){const tv=Math.tan(camera.fov*Math.PI/360),th=tv*camera.aspect,nar=camera.aspect<.9,top=nar?.1:.09,bot=nar?.39:.15;
+ let d=Math.max((st.fit.w/2+.18)/th,(st.fit.h/2+.12)/(tv*(1-top-bot)),1.9);d=Math.min(d,st.ax==='z'?W3-.55:SP*1.7);
+ const ly=st.fit.cy-tv*d*(bot-top);
+ if(st.ax==='x'){const dir=st.k==='intro'?1:-1;st.pos=new THREE.Vector3(st.wx+dir*d,EYE,0);st.look=new THREE.Vector3(st.wx,ly,0)}
+ else{st.pos=new THREE.Vector3(st.x,EYE,st.wz-st.s*d);st.look=new THREE.Vector3(st.x,ly,st.wz)}}
+function frameAll(){stops.forEach(frameStop)}
+addEventListener('resize',()=>{if(!scene)return;const nar=camera.aspect<.9;if(lastNar!==null&&nar!==lastNar){lastNar=nar;build(floorN);return}lastNar=nar;frameAll();if(!moving&&stops[idx]){camera.position.copy(stops[idx].pos);look.copy(stops[idx].look)}});
 
 /* ---------- movement ---------- */
 const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
@@ -479,6 +490,7 @@ function goTo(i){i=Math.max(0,Math.min(stops.length-1,i));if(i===idx&&!moving)re
  idx=i;yawT=pitchT=0;card(false);ui()}
 function step(now){try{step1(now)}catch(err){moving=null}if(scene)renderer.render(scene,camera);requestAnimationFrame(step)}
 function step1(now){if(moving){const k=Math.max(0,Math.min(1,(now-moving.t0)/moving.dur)),e=Math.max(0,Math.min(1,ease(k)));camera.position.copy(moving.curve.getPoint(e));camera.position.y=EYE+Math.sin(e*Math.PI*moving.steps)*.018*(1-Math.abs(2*e-1)*.3);look.lerpVectors(moving.l0,moving.l1,ease(Math.min(1,k*1.15)));if(k>=1){moving=null;card(true)}}
+ stops.forEach((st,i)=>{const tg=i===idx&&!moving?1:0;st.glow+=(tg-st.glow)*.05;st.mats.forEach(m=>{m.emissiveIntensity=(m.userData.gmax||0)*st.glow;if(m.userData.dim)m.color.setScalar(.8+.2*st.glow)})});
  yaw+=(yawT-yaw)*.08;pitch+=(pitchT-pitch)*.08;
  const dir=look.clone().sub(camera.position),right=new THREE.Vector3().crossVectors(dir,camera.up).normalize();
  camera.lookAt(look.clone().addScaledVector(right,yaw).add(new THREE.Vector3(0,pitch,0)));
