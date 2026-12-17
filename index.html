@@ -38,6 +38,10 @@ button{cursor:pointer}
 .vin .k{font-size:13px}
 .vin b{font-weight:500;font-size:19px;margin-bottom:8px}
 .go1{display:inline-flex;align-items:center;gap:10px;margin-top:26px;min-height:48px;padding:0 24px;border:1.5px solid #5a4a37;background:none;font-size:15px;font-weight:500;transition:background .25s;color:#5a4a37;text-shadow:0 1px 0 rgba(255,250,240,.75),0 -1px 0 rgba(70,50,30,.3)}
+.gos{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.gos .go1{margin-top:0}
+.go3{text-decoration:none;border-style:dashed}
+.t3d{text-decoration:none;display:inline-flex;align-items:center;color:inherit}
 .go1:hover{background:rgba(90,74,55,.08)}
 .feat{position:relative;margin:0;align-self:center;display:grid;justify-items:center;padding-top:40px}
 .feat::before{content:none}
@@ -337,7 +341,7 @@ h4{font-size:15px;font-weight:500;margin:26px 0 8px}
  .it p{-webkit-line-clamp:5;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
 }
 @media(max-height:640px){.it p{display:none}}
-@media(max-width:980px){.lwall{padding-inline-start:max(5vw,24px)!important;grid-template-columns:1fr;justify-items:center;text-align:center;gap:44px;padding-bottom:0}.brand{padding:0}.vin{justify-items:center;margin-inline:auto}.core{align-self:auto;flex-wrap:wrap;justify-content:center}.dir{margin-bottom:0}.lplant{display:none}.niche{height:340px}.elev .lb{margin-bottom:60px}.fine{position:static;padding:16px max(5vw,24px) 20px;background:#110e0b}.lby{grid-template-rows:auto 90px auto}}
+@media(max-width:980px){.gos{justify-content:center}.lwall{padding-inline-start:max(5vw,24px)!important;grid-template-columns:1fr;justify-items:center;text-align:center;gap:44px;padding-bottom:0}.brand{padding:0}.vin{justify-items:center;margin-inline:auto}.core{align-self:auto;flex-wrap:wrap;justify-content:center}.dir{margin-bottom:0}.lplant{display:none}.niche{height:340px}.elev .lb{margin-bottom:60px}.fine{position:static;padding:16px max(5vw,24px) 20px;background:#110e0b}.lby{grid-template-rows:auto 90px auto}}
 @media(prefers-reduced-motion:reduce){.doors .d,.art,.mimg img{transition:none}}
 </style>
 
@@ -683,7 +687,7 @@ function renderLobby(){
  $('#lw').innerHTML=`<div class="lby" style="position:relative"><div class="lwall"><div class="lplant">${deco('tree','#b08a4f',901).svg}</div>
   <div class="brand"><h1 class="bl">${t('ایوان','Eyvan')}</h1><p class="tagl">${t('گالری هنر معاصر','Gallery of Contemporary Art')}</p>
    <div class="vin"><span class="k">${t('نمایشگاه زمستان','Winter exhibition')}</span><b>${t('۲۱ آذر تا ۲۰ دی ۱۴۰۵','12 December 2026 to 10 January 2027')}</b><span>${t(`${FA(A.length)} طبقه، ${FA(A.length)} هنرمند، ${FA(total)} اثر`,`${A.length} floors, ${A.length} artists, ${total} works`)}</span><span>${t('بازدید حضوری با وقت قبلی، تهران','Private viewings by appointment, Tehran')}</span></div>
-   <button class="go1" id="enter">${t('ورود به گالری','Enter the gallery')} <span aria-hidden="true">${AN()}</span></button></div>
+   <div class="gos"><button class="go1" id="enter">${t('ورود به گالری','Enter the gallery')} <span aria-hidden="true">${AN()}</span></button><a class="go1 go3" href="3d.html#floor-1">${t('تور سه‌بعدی','3D tour')}</a></div></div>
   <figure class="feat"><span class="lamp2"></span><button class="ff" id="feat" aria-label="${Q(WT(fw))}"><img alt="${Q(WT(fw))}, ${NM(fw.a)}" src="${render(fw,1000)}"></button>
    <figcaption><b>${NM(fw.a)}</b><br>${Q(WT(fw))}${C()}${Y(fw.y)}<button id="featGo">${t(`اثر محوری نمایشگاه، طبقه‌ی ${FA(fw.f)}`,`Centrepiece of the exhibition, floor ${fw.f}`)} ${AN()}</button></figcaption></figure>
   <div class="core"><nav class="dir" aria-label="${t('راهنمای طبقات','Floor directory')}"><div class="dh"><b>${t('راهنمای طبقات','Directory')}</b><span>${t('طبقه','Floor')}</span></div>${A.slice().reverse().map(a=>`<button class="dr3" data-go="${a.f}"><span class="fn">${FA(a.f)}</span><span><b>${NM(a)}</b><small>${DS(a)}</small></span></button>`).join('')}</nav>
@@ -724,7 +728,7 @@ function buildFloor(a){
  const bayH=(w,bench)=>`<div class="bay fx-${fx(w)}" style="--w:${w.w};--h:${w.h}" data-j="${w.j}"><span class="lamp"></span><button class="art fr-${fx(w)}" data-j="${w.j}" aria-label="${Q(WT(w))}"><img alt="${Q(WT(w))}, ${NM(a)}" data-j="${w.j}"></button><button class="lab" data-j="${w.j}">${lab(w)}</button>${bench?'<span class="bench"></span>':''}</div>`;
  const TY={edu:t('تحصیل','Education'),solo:t('انفرادی','Solo show'),group:t('گروهی','Group show'),res:t('جایزه و اقامت','Award / residency')};
  const tlE=[].concat(...['edu','solo','group','res'].map(k=>a[k].map((x,i)=>({y:x[0],ti:k==='solo'||k==='group'?Q(t(x[1],a.e[k][i])):t(x[1],a.e[k][i]),pl:P(x[2]),ty:TY[k],c:k==='solo'?'s':''})))).sort((p,q)=>p.y-q.y);
- FL.innerHTML=`<header class="fbar"><button class="home" data-go="lobby">${t('ایوان','Eyvan')}</button><div class="where"><span>${fl(a.f)} · </span><b>${NM(a)}</b></div><div class="grp"><button class="lng" id="lngF">${t('EN','فا')}</button><button class="cvb" id="cvb">${t('رزومه‌ی هنرمند','Artist CV')}</button></div></header>
+ FL.innerHTML=`<header class="fbar"><button class="home" data-go="lobby">${t('ایوان','Eyvan')}</button><div class="where"><span>${fl(a.f)} · </span><b>${NM(a)}</b></div><div class="grp"><a class="lng t3d" href="3d.html#floor-${a.f}">${t('سه‌بعدی','3D')}</a><button class="lng" id="lngF">${t('EN','فا')}</button><button class="cvb" id="cvb">${t('رزومه‌ی هنرمند','Artist CV')}</button></div></header>
  <div class="room" id="room"><div class="rail"></div><div class="ground"><div class="pl"></div></div>
  <div class="lift" id="lift"><div class="lp" role="dialog" aria-label="${t('راهنمای طبقات','Floor directory')}"><div class="lph"><span>${t('راهنمای طبقات','Floor directory')}</span><button id="lpx" aria-label="${t('بستن','Close')}">✕</button></div>${A.slice().reverse().map((b,k)=>`<button class="lr${b.f===a.f?' on':''}" data-go="floor-${b.f}" style="--rw:${b.wall};--ra:${b.acc};--d:${k}"><span class="ln">${FA(b.f)}</span><img alt="" src="${render(b.key,200)}"><span><b>${NM(b)}</b><small>${DS(b)}</small></span>${b.f===a.f?`<em>${t('اینجا هستید','You are here')}</em>`:''}</button>`).join('')}<button class="lr lob" data-go="lobby" style="--rw:#c4a06a;--ra:#c4a06a;--d:6"><span class="ln">${t('ل','L')}</span><span><b>${t('لابی','Lobby')}</b><small>${t('ورودی و راهنمای ساختمان','Entrance and building directory')}</small></span></button></div>
  <button class="lb" id="lb" aria-expanded="false" aria-label="${t('آسانسور','Elevator')}، ${fl(a.f)}"><span class="n">${FA(a.f)}</span><span class="ring"><span class="ar"><i>▲</i><i>▼</i></span></span></button></div>

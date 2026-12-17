@@ -44,6 +44,8 @@ a{color:inherit}
 .tag{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:13px}
 .tag i{width:8px;height:8px;border-radius:50%;background:currentColor}
 .tag.nfs{color:#b8afa3}.tag.nfs i{background:none;border:1px solid currentColor}
+.card button.go{width:100%;border:0;cursor:pointer;margin-top:10px}
+.go.alt{background:transparent;color:#f1ece4;border:1px solid rgba(255,255,255,.3)!important}
 .go{display:flex;align-items:center;justify-content:center;margin-top:14px;min-height:44px;border-radius:6px;background:#f1ece4;color:#141210;text-decoration:none;font-weight:500;font-size:14px}
 .zb{position:fixed;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 74px);transform:translateX(-50%);min-height:42px;padding:0 18px;border-radius:22px;font-size:14px;display:inline-flex;align-items:center;gap:8px;z-index:3}
 .zb svg{width:16px;height:16px}
@@ -420,32 +422,37 @@ function addLamp(x,z,tx,ty,tz){
 
 function disposeScene(){if(!scene)return;scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){[].concat(o.material).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}})}
 
-function build(f){
+const sents=txt=>{const p=String(txt).split('. ');return p.map((x,i)=>i<p.length-1?x+'.':x)};
+const SW=5.4;
+function build(f,arrive){
  disposeScene();floorN=f;const a=A[f-1],lt=lum(a.wall)>.5,lc=a.lc,nar=camera.aspect<.9;lastNar=nar;
  document.documentElement.style.setProperty('--lc',lc);
- scene=new THREE.Scene();const bg=C3(mix(a.wall,'#000000',.6));scene.background=bg;scene.fog=new THREE.Fog(bg,16,44);
- const seq=[{k:'intro'},{k:'w',w:a.W[0]},{k:'w',w:a.W[1],bench:1},{k:'txt'},{k:'w',w:a.W[2]},{k:'qt'},{k:'w',w:a.W[3],bench:1},{k:'w',w:a.W[4]},{k:'end'}];
- const n=seq.length,Lc=SP*(n-1);
- /* room */
+ scene=new THREE.Scene();const bg=C3(mix(a.wall,'#000000',.6));scene.background=bg;scene.fog=new THREE.Fog(bg,18,52);
+ const seq=[{k:'intro'},{k:'w',w:a.W[0]},{k:'p',p:'begin'},{k:'w',w:a.W[1],bench:1},{k:'p',p:'work'},{k:'w',w:a.W[2]},{k:'qt'},{k:'w',w:a.W[3],bench:1},{k:'p',p:'career'},{k:'w',w:a.W[4]},{k:'p',p:'rec'},{k:'stairs'}];
+ const n=seq.length,Lc=SP*(n-1)+1.2;
+ /* corridor */
  const wallMat=new THREE.MeshStandardMaterial({color:C3(a.wall),roughness:.95,bumpMap:tex(plaster(a),[Lc/2,H3/2]),bumpScale:.002});
- const floor=new THREE.Mesh(new THREE.PlaneGeometry(Lc,W3),new THREE.MeshStandardMaterial({map:tex(planks(a),[Lc/3.2,W3/3.2]),roughness:.42,metalness:.05}));floor.rotation.x=-Math.PI/2;floor.position.set(Lc/2,0,0);scene.add(floor);
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(Lc+.4,W3),new THREE.MeshStandardMaterial({map:tex(planks(a),[(Lc+.4)/3.2,W3/3.2]),roughness:.42,metalness:.05}));floor.rotation.x=-Math.PI/2;floor.position.set((Lc+.4)/2,0,0);scene.add(floor);
  const ceil=new THREE.Mesh(new THREE.PlaneGeometry(Lc,W3),std(mix(a.wall,'#000000',.25),1));ceil.rotation.x=Math.PI/2;ceil.position.set(Lc/2,H3,0);scene.add(ceil);
  [[-1,0],[1,Math.PI]].forEach(([s,ry])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(Lc,H3),wallMat);m.position.set(Lc/2,H3/2,s*W3/2);m.rotation.y=ry;scene.add(m);
   const bb=new THREE.Mesh(new THREE.BoxGeometry(Lc,.1,.02),std(mix(a.wall,'#000000',.35),.7));bb.position.set(Lc/2,.05,s*(W3/2-.01));scene.add(bb);
   const rail=new THREE.Mesh(new THREE.BoxGeometry(Lc,.018,.025),std('#121212',.5,.4));rail.position.set(Lc/2,H3-.05,s*(W3/2-1.45));scene.add(rail)});
- [[0,Math.PI/2],[Lc,-Math.PI/2]].forEach(([x,ry])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(W3,H3),wallMat);m.position.set(x,H3/2,0);m.rotation.y=ry;scene.add(m)});
- /* soft even light: no pools; the work in front of you brightens itself */
+ const sw=new THREE.Mesh(new THREE.PlaneGeometry(W3,H3),wallMat);sw.position.set(0,H3/2,0);sw.rotation.y=Math.PI/2;scene.add(sw);
  scene.add(new THREE.AmbientLight(0xfff8ef,lt?.48:.36));scene.add(new THREE.HemisphereLight(0xfff4e2,C3(a.g2),lt?.3:.24));
  const sun=new THREE.DirectionalLight(0xfff3e0,lt?.24:.2);sun.position.set(Lc*.3,8,2);scene.add(sun);
  stops=[];picks=[];
- const tw=nar?1300:2048,ww=nar?2.3:3.6;
+ const tw=nar?1300:2048,ww=nar?2.3:3.6,bio=sents(t(a.bio[0],a.bio[1])),half=Math.ceil(bio.length/2);
+ const head=(g,x,k,y)=>{g.font=fb(44);engr(g,k,x,y,lc);g.fillStyle=lc;g.globalAlpha=.6;const rw=Math.min(300,g.canvas.width*.2);g.fillRect(L==='fa'?x-rw:x,y+26,rw,3);g.globalAlpha=1;return y+110};
+ const PN={begin:t('آغاز راه','Beginnings'),work:t('درباره‌ی آثار','About the work'),career:t('مسیر هنرمند','Career'),rec:t('مجموعه‌ها و افتخارات','Collections and recognition')};
+ const TY={edu:t('تحصیل','Education'),solo:t('نمایشگاه انفرادی','Solo exhibition'),group:t('نمایشگاه گروهی','Group exhibition'),res:t('جایزه و اقامت هنری','Award / residency')};
+ const tl=[].concat(...['edu','solo','group','res'].map(k=>a[k].map((x,i)=>({y:x[0],ti:t(x[1],a.e[k][i]),pl:P(x[2]),ty:TY[k]})))).sort((p,q)=>p.y-q.y);
  seq.forEach((it,i)=>{
-  if(it.k==='intro'||it.k==='end'){const nx=it.k==='end'?(A[f]||null):null,cw=nar?1300:2048,wm=nar?2.4:4;
-   const m=textMesh((g,w)=>{const x=setDir(g,w,70);let y;if(it.k==='intro'){g.font=fb(62);engr(g,t(`طبقه‌ی ${FA(f)}`,`Floor ${f}`),x,110,lc);g.font=fdisp(176);y=lines(g,NM(a),x,310,w-140,200,lc,lt);g.font=fb(58);engr(g,DS(a),x,y+16,lc);return y+16}
-    g.font=fb(58);engr(g,t(`پایان طبقه‌ی ${FA(f)}`,`End of floor ${f}`),x,100,lc,lt);g.font=fdisp(150);engr(g,nx?t(`طبقه‌ی ${FA(nx.f)}`,`Floor ${nx.f}`):t('بالاترین طبقه','Top floor'),x,270,lc,lt);y=270;if(nx){g.font=fdisp(86);y=lines(g,NM(nx),x,390,w-140,96,lc,lt)-96}return y},cw,wm);
-   const wx=it.k==='intro'?.02:Lc-.02;m.position.set(wx,1.75,0);m.rotation.y=it.k==='intro'?Math.PI/2:-Math.PI/2;scene.add(m);addLamp(it.k==='intro'?1.3:Lc-1.3,0,wx,1.8,0);
-   const tr=tree(a);tr.position.set(it.k==='intro'?.9:Lc-.9,0,it.k==='intro'?-W3/2+.75:W3/2-.75);scene.add(tr);
-   stops.push({k:it.k,next:nx,mats:[m.material],glow:0,fit:{w:wm,h:m.userData.h,cy:1.75},wx,ax:'x',name:it.k==='intro'?t('معرفی هنرمند','Artist introduction'):(nx?t('طبقه‌ی بعد','Next floor'):t('پایان طبقه','End of floor'))});return}
+  if(it.k==='intro'){const cw=nar?1300:2048,wm=nar?2.4:4;
+   const m=textMesh((g,w)=>{const x=setDir(g,w,70);g.font=fb(62);engr(g,t(`طبقه‌ی ${FA(f)}`,`Floor ${f}`),x,110,lc);g.font=fdisp(176);const y=lines(g,NM(a),x,310,w-140,200,lc);g.font=fb(58);engr(g,DS(a),x,y+16,lc);return y+16},cw,wm);
+   m.position.set(.02,1.75,0);m.rotation.y=Math.PI/2;scene.add(m);addLamp(1.3,0,.02,1.8,0);
+   const tr=tree(a);tr.position.set(.9,0,-W3/2+.75);scene.add(tr);
+   stops.push({k:'intro',mats:[m.material],glow:0,fit:{w:wm,h:m.userData.h,cy:1.75},wx:.02,ax:'x',name:t('معرفی هنرمند','Artist introduction')});return}
+  if(it.k==='stairs'){buildStairs(f,Lc);stops.push({k:'stairs',mats:[],glow:0,ax:'s',Lc,name:t('راه‌پله','Stairs'),pos:new THREE.Vector3(Lc-3.4,EYE,0),look:new THREE.Vector3(Lc+SW,1.9,0)});return}
   const x=SP*i,s=i%2?-1:1,wz=s*W3/2,ry=s<0?0:Math.PI,grp=new THREE.Group();grp.position.set(x,0,wz-s*.005);grp.rotation.y=ry;scene.add(grp);
   const stop={k:it.k,x,s,wz,ax:'z',mats:[],glow:0};
   if(it.k==='w'){const w=it.w,wm=w.w/100,hm=w.h/100,fr=fxOf(a,w),cy=nar?1.62:1.5;
@@ -465,22 +472,57 @@ function build(f){
    grp.add(lbl);addLamp(x,wz-s*1.55,x,cy,wz);
    if(it.bench){const b=bench(a);b.position.set(x,0,wz-s*(DIST-.55));scene.add(b)}
    stop.mats=[am,lbl.material];Object.assign(stop,{w,name:Q(WT(w)),fit:{w:fw,h:fh,cy:fcy},art:{w:ow,h:oh,cy}})}
-  if(it.k==='txt'){const m=textMesh((g,w)=>{const x2=setDir(g,w,60);g.font=fb(46);engr(g,t('درباره‌ی هنرمند','About the artist'),x2,80,lc);g.font=fdisp(128);let y=lines(g,NM(a),x2,225,w-120,140,lc)+24;
-    g.font=fdisp(66,1);y=lines(g,ST(a),x2,y,w-120,92,lc)+36;g.font=fb(46);return lines(g,t(a.bio[0],a.bio[1]),x2,y,w-120,76,lc)-76},tw,ww);
-   m.position.set(0,1.72,.01);grp.add(m);addLamp(x,wz-s*1.55,x,1.7,wz);stop.mats=[m.material];stop.name=t('درباره‌ی هنرمند','About the artist');stop.fit={w:ww,h:m.userData.h,cy:1.72}}
+  if(it.k==='p'){let draw;
+   if(it.p==='begin')draw=(g,w)=>{const x2=setDir(g,w,60);let y=head(g,x2,PN.begin,80);g.font=fdisp(128);y=lines(g,NM(a),x2,y+60,w-120,140,lc)+6;g.font=fb(44);engr(g,BORN(a),x2,y,lc);y+=96;g.font=fb(48);return lines(g,bio.slice(0,half).join(' '),x2,y,w-120,80,lc)-80};
+   if(it.p==='work')draw=(g,w)=>{const x2=setDir(g,w,60);let y=head(g,x2,PN.work,80);g.font=fdisp(72,1);y=lines(g,ST(a),x2,y+20,w-120,100,lc)+40;g.font=fb(48);return lines(g,bio.slice(half).join(' '),x2,y,w-120,80,lc)-80};
+   if(it.p==='career')draw=(g,w)=>{const x2=setDir(g,w,60),two=!nar&&tl.length>5,cols=two?2:1,cwid=(w-120-(two?80:0))/cols,per=Math.ceil(tl.length/cols);let y0=head(g,x2,PN.career,80)+10,yEnd=y0;
+    tl.forEach((e,k)=>{const c=Math.floor(k/per),r=k%per,cx=L==='fa'?x2-c*(cwid+80):x2+c*(cwid+80);let y=y0+r*190;g.font=fdisp(66);engr(g,Y(e.y),cx,y+50,lc);g.font=fb(42,500);const tt=wrap(g,e.ti,cwid-220)[0];g.save();const ox=L==='fa'?cx-200:cx+200;engr(g,tt,ox,y+44,lc);g.font=fb(34);engr(g,e.pl+C()+e.ty,ox,y+100,lc);g.restore();yEnd=Math.max(yEnd,y+120)});return yEnd};
+   if(it.p==='rec')draw=(g,w)=>{const x2=setDir(g,w,60);let y=head(g,x2,PN.rec,80)+10;g.font=fb(40,500);engr(g,t('آثار در مجموعه‌های','Works held in'),x2,y,lc);y+=76;g.font=fdisp(64);a.col.forEach((c,k)=>{y=lines(g,t(c,a.e.col[k]),x2,y,w-120,84,lc)+14});y+=40;g.font=fb(40,500);engr(g,t('جوایز و اقامت‌های هنری','Awards and residencies'),x2,y,lc);y+=76;g.font=fdisp(58);a.res.forEach((r,k)=>{y=lines(g,`${t(r[1],a.e.res[k])}${C()}${P(r[2])}${C()}${Y(r[0])}`,x2,y,w-120,80,lc)+10});return y-10};
+   const m=textMesh(draw,tw,ww);m.position.set(0,1.72,.01);grp.add(m);addLamp(x,wz-s*1.55,x,1.7,wz);stop.mats=[m.material];stop.name=PN[it.p];stop.fit={w:ww,h:m.userData.h,cy:1.72}}
   if(it.k==='qt'){const qw=nar?2.2:3.4;const m=textMesh((g,w)=>{const x2=setDir(g,w,60);g.font=fdisp(240);engr(g,'“',x2,200,lc);g.font=fdisp(118,1);let y=lines(g,t(a.bio[2],a.bio[3]),x2,340,w-120,156,lc);g.font=fb(50);engr(g,NM(a),x2,y+10,lc);return y+10},nar?1300:2048,qw);
    m.position.set(0,1.72,.01);grp.add(m);addLamp(x,wz-s*1.55,x,1.7,wz);
    const p=plinth(a,lt),v=vessel('jar',a,lt);p.position.set(x+(L==='fa'?1:-1)*(qw/2+.55),0,wz-s*.55);v.position.set(p.position.x,1,p.position.z);v.scale.setScalar(1.15);scene.add(p,v);
    stop.mats=[m.material];stop.name=t('از زبان هنرمند',"In the artist's words");stop.fit={w:qw,h:m.userData.h,cy:1.72}}
   stops.push(stop)});
- /* objects between stops */
- [[SP*2.5,-1,'tall'],[SP*4.5,1,'bowl'],[SP*6.5,1,'tall']].forEach(([x,s,k])=>{const p=plinth(a,lt),v=vessel(k,a,lt);p.position.set(x,0,s*(W3/2-.55));v.position.set(x,1,p.position.z);scene.add(p,v)});
+ /* objects in the gaps */
+ [[2,'tall'],[5,'bowl'],[8,'tall']].forEach(([i,k])=>{const s=i%2?-1:1,x=SP*i+SP;const p=plinth(a,lt),v=vessel(k,a,lt);p.position.set(x,0,s*(W3/2-.55));v.position.set(x,1,p.position.z);scene.add(p,v)});
  frameAll();
- idx=0;moving=null;camera.position.copy(stops[0].pos);look.copy(stops[0].look);yaw=pitch=yawT=pitchT=0;
- ui();
+ idx=arrive==='end'?stops.length-1:0;moving=null;close=false;camera.position.copy(stops[idx].pos);look.copy(stops[idx].look);yaw=pitch=yawT=pitchT=0;
+ ui();card(true);
 }
+/* stairwell at the end of the floor: up (in this floor's colours) and down (in the colours of the floor below) */
+function themeOf(f){if(f<1)return{wall:'#d9cfbf',g1:'#8a7f71',g2:'#6f6559',lc:'#5a4a37',name:t('لابی','Lobby')};const b=A[f-1];return{wall:b.wall,g1:b.g1,g2:b.g2,lc:b.lc,name:NM(b)}}
+function buildStairs(f,Lc){const up=f<A.length?themeOf(f):null,dn=themeOf(f-1),cur=themeOf(f),N=18,rise=H3/N,run=(SW-1)/N,hw=W3/2;
+ const flight=(th,dir,z)=>{const stepM=std(mix(th.g1,'#ffffff',.08),.6),riserM=std(mix(th.g2,'#000000',.15),.7);
+  for(let k=0;k<N;k++){const x=Lc+.4+k*run+run/2;if(dir>0){const h=(k+1)*rise,b=new THREE.Mesh(new THREE.BoxGeometry(run,h,hw-.3),riserM);b.position.set(x,h/2,z);scene.add(b);const tr=new THREE.Mesh(new THREE.BoxGeometry(run+.02,.035,hw-.28),stepM);tr.position.set(x,h,z);scene.add(tr)}
+   else{const top=-(k+1)*rise,b=new THREE.Mesh(new THREE.BoxGeometry(run,H3,hw-.3),riserM);b.position.set(x,top-H3/2,z);scene.add(b);const tr=new THREE.Mesh(new THREE.BoxGeometry(run+.02,.035,hw-.28),stepM);tr.position.set(x,top,z);scene.add(tr)}}
+  const land=new THREE.Mesh(new THREE.BoxGeometry(1.2,.05,hw-.28),stepM);land.position.set(Lc+SW-.6,dir>0?H3:-H3,z);scene.add(land);
+  const rail=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,Math.hypot(SW-1,H3),12),std('#c9a467',.35,.6));rail.position.set(Lc+.4+(SW-1)/2,(dir>0?H3/2:-H3/2)+.9,z+(z>0?-1:1)*(hw/2-.2));rail.rotation.z=(dir>0?-1:1)*(Math.PI/2-Math.atan2(H3,SW-1));scene.add(rail)};
+ const wallOf=(th,z,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(SW,H3*3),std(th.wall,.95));m.position.set(Lc+SW/2,H3/2,z);m.rotation.y=ry;scene.add(m)};
+ const endHalf=(th,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(hw,H3*3),std(th.wall,.95));m.position.set(Lc+SW,H3/2,z);m.rotation.y=-Math.PI/2;scene.add(m)};
+ const sign=(th,z,txt1,txt2,arrow)=>{const bd=new THREE.Mesh(new THREE.BoxGeometry(.04,.62,2.3),std(mix(th.wall,'#000000',.08),.8));bd.position.set(Lc+.45,H3-.42,z);scene.add(bd);[-.8,.8].forEach(o=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.12,6),std('#222222',.5));c.position.set(Lc+.45,H3-.05,z+o);scene.add(c)});
+  const m=textMesh((g,w)=>{const x=setDir(g,w,50);g.font=fb(84,500);engr(g,arrow+'  '+txt1,x,110,th.lc);g.font=fdisp(96);engr(g,txt2,x,240,th.lc);return 250},1300,2.1);m.position.set(Lc+.42,H3-.42,z);m.rotation.y=-Math.PI/2;scene.add(m)};
+ /* down side: colours of the floor below */
+ wallOf(dn,-hw,0);endHalf(dn,-hw/2);flight(dn,-1,-hw/2);
+ sign(dn,-hw/2,f>1?t(`طبقه‌ی ${FA(f-1)}`,`Floor ${f-1}`):t('لابی','Lobby'),dn.name,'↓');
+ /* up side: this floor's colours */
+ if(up){wallOf(cur,hw,Math.PI);endHalf(cur,hw/2);flight(cur,1,hw/2);sign(cur,hw/2,t(`طبقه‌ی ${FA(f+1)}`,`Floor ${f+1}`),themeOf(f+1).name,'↑')}
+ else{const m=new THREE.Mesh(new THREE.PlaneGeometry(hw,H3),std(cur.wall,.95));m.position.set(Lc+.02,H3/2,hw/2);m.rotation.y=-Math.PI/2;scene.add(m);
+  const tx=textMesh((g,w)=>{const x=setDir(g,w,40);g.font=fdisp(96);engr(g,t('بالاترین طبقه','Top floor'),x,120,cur.lc);return 120},1200,1.6);tx.position.set(Lc,1.9,hw/2);tx.rotation.y=-Math.PI/2;scene.add(tx)}
+ /* divider, header and the shaft's top and bottom */
+ const div=new THREE.Mesh(new THREE.BoxGeometry(SW,H3*3,.14),std(mix(cur.wall,dn.wall,.5),.9));div.position.set(Lc+SW/2,H3/2,0);scene.add(div);
+ const hdr=new THREE.Mesh(new THREE.PlaneGeometry(W3,H3),std(cur.wall,.95));hdr.position.set(Lc,H3*1.5,0);hdr.rotation.y=-Math.PI/2;scene.add(hdr);
+ const top=new THREE.Mesh(new THREE.PlaneGeometry(SW,W3),std(mix(cur.wall,'#000000',.3),1));top.rotation.x=Math.PI/2;top.position.set(Lc+SW/2,H3*2,0);scene.add(top);
+ const pit=new THREE.Mesh(new THREE.PlaneGeometry(SW,W3),std(mix(dn.g2,'#000000',.4),1));pit.rotation.x=-Math.PI/2;pit.position.set(Lc+SW/2,-H3,0);scene.add(pit)}
+/* climb up or walk down the stairs, then arrive on the other floor */
+function climb(dir){const st=stops[idx];if(moving||!st||st.k!=='stairs')return;const to=floorN+dir;if(dir>0&&to>A.length)return;
+ const z=(dir>0?1:-1)*W3/4,p0=camera.position.clone(),Lc=st.Lc;
+ const curve=new THREE.CatmullRomCurve3([p0,new THREE.Vector3(Lc-.4,EYE,z*.8),new THREE.Vector3(Lc+.6,EYE+dir*.12,z),new THREE.Vector3(Lc+SW-1.2,EYE+dir*H3,z)]);
+ moving={curve,l0:look.clone(),l1:new THREE.Vector3(Lc+SW,EYE+dir*H3,z),t0:performance.now(),dur:4200,steps:9,ahead:0,climb:1,done:()=>{if(to<1){location.href='index.html';return}arriveNext=dir>0?'start':'end';location.hash='floor-'+to}};card(false);ui()}
+let arriveNext='start';
+
 /* place the camera so the whole stop fits the screen, above the card and bar */
-function frameStop(st){const tv=Math.tan(camera.fov*Math.PI/360),th=tv*camera.aspect,nar=camera.aspect<.9,top=nar?.1:.08,bot=nar?.39:.13;
+function frameStop(st){if(st.ax==='s')return;const tv=Math.tan(camera.fov*Math.PI/360),th=tv*camera.aspect,nar=camera.aspect<.9,top=nar?.1:.08,bot=nar?.39:.13;
  const fit=Math.max((st.fit.w/2+(nar?.5:.25))/th,(st.fit.h/2+.2)/(tv*(1-top-bot)));
  let d=nar?Math.max(fit,3.3):Math.max(fit,st.k==='w'?4.1:3.9);d=Math.min(d,st.ax==='z'?W3-.55:SP*1.7);
  const ly=st.fit.cy-tv*d*(bot-top),ox=nar?.25:.8;
@@ -500,7 +542,7 @@ function goTo(i){i=Math.max(0,Math.min(stops.length-1,i));if(i===idx&&!moving&&!
 function setClose(on){const st=stops[idx];if(moving||!st||!st.closePos||on===close)return;close=on;
  moving={curve:new THREE.LineCurve3(camera.position.clone(),(on?st.closePos:st.pos).clone()),l0:look.clone(),l1:(on?st.closeLook:st.look).clone(),t0:performance.now(),dur:1400,steps:1,ahead:0};yawT=pitchT=0;card(false);ui()}
 function step(now){try{step1(now)}catch(err){moving=null}if(scene)renderer.render(scene,camera);requestAnimationFrame(step)}
-function step1(now){if(moving){const k=Math.max(0,Math.min(1,(now-moving.t0)/moving.dur)),e=Math.max(0,Math.min(1,ease(k)));camera.position.copy(moving.curve.getPoint(e));if(moving.ahead>0)camera.position.y+=Math.abs(Math.sin(e*Math.PI*moving.steps))*.012*Math.sin(Math.PI*e);const base=new THREE.Vector3().lerpVectors(moving.l0,moving.l1,ease(Math.min(1,k*1.08)));let done=false;if(moving.ahead>0){const ahead=moving.curve.getPoint(Math.min(1,e+.2)),fw=ahead.clone().sub(camera.position);fw.y=0;if(fw.length()>.05){fw.setLength(4);const lp=camera.position.clone().add(fw);lp.y=base.y;look.lerpVectors(base,lp,Math.sin(Math.PI*e)*moving.ahead)}else look.copy(base)}else look.copy(base);if(k>=1){moving=null;card(true);ui()}}
+function step1(now){if(moving){const k=Math.max(0,Math.min(1,(now-moving.t0)/moving.dur)),e=Math.max(0,Math.min(1,ease(k)));camera.position.copy(moving.curve.getPoint(e));if(moving.ahead>0)camera.position.y+=Math.abs(Math.sin(e*Math.PI*moving.steps))*.012*Math.sin(Math.PI*e);const base=new THREE.Vector3().lerpVectors(moving.l0,moving.l1,ease(Math.min(1,k*1.08)));let done=false;if(moving.ahead>0){const ahead=moving.curve.getPoint(Math.min(1,e+.2)),fw=ahead.clone().sub(camera.position);fw.y=0;if(fw.length()>.05){fw.setLength(4);const lp=camera.position.clone().add(fw);lp.y=base.y;look.lerpVectors(base,lp,Math.sin(Math.PI*e)*moving.ahead)}else look.copy(base)}else look.copy(base);if(moving.climb){const ap=moving.curve.getPoint(Math.min(1,e+.12)).clone();ap.y+=(moving.l1.y>EYE?.25:-.35);look.lerpVectors(base,ap,Math.min(1,e*3))}if(k>=1){const fin=moving.done;moving=null;if(fin){fin();return}card(true);ui()}}
  else if(!close){camera.position.y=EYE+Math.sin(now/1600)*.004}
  stops.forEach((st,i)=>{const tg=i===idx&&!moving?1:0;st.glow+=(tg-st.glow)*.05;st.mats.forEach(m=>{if(m.userData.basic){m.color.setScalar(.78+.22*st.glow);return}m.emissiveIntensity=(m.userData.gmax||0)*st.glow;if(m.userData.dim)m.color.setScalar(.82+.18*st.glow)})});
  yaw+=(yawT-yaw)*.08;pitch+=(pitchT-pitch)*.08;
@@ -523,7 +565,8 @@ addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault
 
 /* ---------- interface ---------- */
 let hintShown=false;function hideHint(){$('#hint').style.opacity=0}
-function card(on){const c=$('#card'),s=stops[idx];if(!on||close||!s||s.k!=='w'&&s.k!=='end'){c.classList.add('off');return}
+function card(on){const c=$('#card'),s=stops[idx];if(!on||close||!s||s.k!=='w'&&s.k!=='stairs'){c.classList.add('off');return}
+ if(s.k==='stairs'){const up=floorN<A.length?A[floorN]:null;c.innerHTML=`<div class="a">${t('راه‌پله','Stairs')}</div><h3>${t('کدام طبقه؟','Which floor next?')}</h3>${up?`<button class="go" data-d="1">↑ ${t(`طبقه‌ی ${FA(up.f)}`,`Floor ${up.f}`)} · ${NM(up)}</button>`:''}<button class="go alt" data-d="-1">↓ ${floorN>1?t(`طبقه‌ی ${FA(floorN-1)}`,`Floor ${floorN-1}`)+' · '+NM(A[floorN-2]):t('لابی','Lobby')}</button>`;c.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>climb(+b.dataset.d));c.classList.remove('off');return}
  if(s.k==='end'){c.innerHTML=s.next?`<div class="a">${t(`طبقه‌ی ${FA(s.next.f)}`,`Floor ${s.next.f}`)}</div><h3>${NM(s.next)}</h3><p>${DS(s.next)}</p><a class="go" href="#floor-${s.next.f}">${t('رفتن به طبقه‌ی بعد','Go to the next floor')}</a>`:`<h3>${t('بالاترین طبقه','Top floor')}</h3><a class="go" href="index.html">${t('بازگشت به لابی','Back to the lobby')}</a>`;c.classList.remove('off');return}
  const w=s.w;c.innerHTML=`<div class="a">${NM(w.a)}</div><h3>${WT(w)}</h3><p>${Y(w.y)} · ${WM(w)}<br>${FA(w.h)} × ${FA(w.w)} ${t('سانتی‌متر','cm')}</p>${w.sale?`<span class="tag"><i></i>${t('موجود برای فروش','Available for sale')}</span>`:`<span class="tag nfs"><i></i>${t('فقط برای نمایش','Display only')}</span>`}<a class="go" href="index.html#floor-${w.f}-work-${w.j}">${w.sale?t('جزئیات و استعلام قیمت','Details and price enquiry'):t('جزئیات و شناسنامه','Details and record')}</a>`;c.classList.remove('off')}
 function ui(){const a=A[floorN-1];root.dir=L==='fa'?'rtl':'ltr';root.lang=L;document.title=t('ایوان، سه‌بعدی','Eyvan 3D');
@@ -537,12 +580,12 @@ function ui(){const a=A[floorN-1];root.dir=L==='fa'?'rtl':'ltr';root.lang=L;docu
  if(!hintShown){hintShown=true;const h=$('#hint');h.textContent=t('برای نگاه کردن بکشید · با فلش‌ها قدم بزنید · برای دیدن از نزدیک روی اثر جلوی خود بزنید','Drag to look around · Use the arrows to walk · Tap the work in front of you to look closer');setTimeout(hideHint,5200)}}
 $('#fl').onclick=e=>{e.stopPropagation();const m=$('#menu');m.hidden=!m.hidden};
 addEventListener('pointerdown',e=>{const m=$('#menu');if(!m.hidden&&!m.contains(e.target)&&e.target.closest('#fl')===null)m.hidden=true});
-$('#lng').onclick=()=>{L=L==='fa'?'en':'fa';try{localStorage.setItem('eyvan-lang',L)}catch(e){}switchFloor(floorN,true)};
+$('#lng').onclick=()=>{L=L==='fa'?'en':'fa';try{localStorage.setItem('eyvan-lang',L)}catch(e){}if(stops[idx]&&stops[idx].k==='stairs')arriveNext='end';switchFloor(floorN,true)};
 
 /* ---------- floors ---------- */
 const root=$('#root');
 function switchFloor(f,quick){const v=$('#veil');$('#vt').textContent=NM(A[f-1]);$('#vs').textContent=t(`طبقه‌ی ${FA(f)}`,`Floor ${f}`);v.classList.remove('off');
- setTimeout(()=>{build(f);setTimeout(()=>v.classList.add('off'),250)},quick?150:650)}
+ setTimeout(()=>{build(f,arriveNext);arriveNext='start';setTimeout(()=>v.classList.add('off'),250)},quick?150:650)}
 function route(){const m=location.hash.match(/^#floor-(\d)/),f=m&&A[m[1]-1]?+m[1]:1;if(scene&&f===floorN)return;switchFloor(f)}
 addEventListener('hashchange',route);
 const fontsReady=document.fonts&&document.fonts.load?Promise.all([document.fonts.load(fnt(400,40)),document.fonts.load(fnt(300,40)),document.fonts.load(fnt(500,40)),document.fonts.load('500 40px "Cormorant Garamond"'),document.fonts.load('italic 500 40px "Cormorant Garamond"')]).catch(()=>0):Promise.resolve();
