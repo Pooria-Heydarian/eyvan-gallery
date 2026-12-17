@@ -37,6 +37,21 @@ a{color:inherit}
 .where b{display:block;font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
 .where small{font-size:12px;color:#b8afa3}
 .card{position:fixed;inset-inline-start:max(16px,env(safe-area-inset-left));bottom:96px;width:min(320px,calc(100vw - 32px));padding:16px 18px;border-radius:10px;transition:opacity .5s,transform .5s}
+.card.det{width:min(400px,calc(100vw - 32px));max-height:calc(100vh - 180px);overflow:auto;padding:18px 20px}
+.card .x{float:inline-end;width:34px;height:34px;margin:-4px -6px 0 0;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:none;font-size:14px}
+.rec{margin:12px 0 0;border-top:1px solid rgba(255,255,255,.12)}
+.rec div{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:13.5px;line-height:1.55}
+.rec dt{color:#b8afa3}.rec dd{margin:0}
+.card h4{margin:16px 0 4px;font-size:13px;font-weight:500;color:#d8cfc2}
+.zh{font-size:12.5px;color:#b8afa3;margin-top:10px}
+.f3{display:grid;gap:5px;margin-top:10px}
+.f3 label{font-size:12.5px;color:#cfc6b9}
+.f3 input{min-height:42px;padding:8px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:#f1ece4;font:inherit;font-size:16px}
+.seg3{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.seg3 label{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border-radius:6px;border:1px solid rgba(255,255,255,.18);font-size:13px;cursor:pointer}
+.seg3 input{accent-color:#f1ece4}
+.okm{margin-top:12px;padding:12px;border-radius:8px;background:rgba(255,255,255,.08);font-size:13.5px;line-height:1.7}
+@media(max-width:600px){.card.det{inset-inline-start:12px;width:calc(100vw - 24px);bottom:82px;max-height:46vh}.card.det p{display:block}}
 .card.off{opacity:0;transform:translateY(10px);pointer-events:none}
 .card .a{font-weight:500}
 .card h3{margin:2px 0 4px;font-weight:300;font-size:24px;line-height:1.25}
@@ -377,7 +392,7 @@ const ANI=renderer.capabilities.getMaxAnisotropy();
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?66:54;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
-let close=false,lastNar=null,scene=null,stops=[],picks=[],floorN=1,idx=0,moving=null,look=new THREE.Vector3(),yaw=0,pitch=0,yawT=0,pitchT=0;
+let det=false,form3=null,zm=1,zmT=1,close=false,lastNar=null,scene=null,stops=[],picks=[],floorN=1,idx=0,moving=null,look=new THREE.Vector3(),yaw=0,pitch=0,yawT=0,pitchT=0;
 const C3=h=>new THREE.Color(h);
 const tex=(c,rep)=>{const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=ANI;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1])}return t};
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -490,9 +505,9 @@ function build(f,arrive){
  idx=arrive==='end'?stops.length-1:0;moving=null;close=false;camera.position.copy(stops[idx].pos);look.copy(stops[idx].look);yaw=pitch=yawT=pitchT=0;
  ui();card(true);
 }
-/* stairwell at the end of the floor: up (in this floor's colours) and down (in the colours of the floor below) */
+/* stairwell at the end of the floor: up in the colours of the floor above, down in the colours of the floor below */
 function themeOf(f){if(f<1)return{wall:'#d9cfbf',g1:'#8a7f71',g2:'#6f6559',lc:'#5a4a37',name:t('لابی','Lobby')};const b=A[f-1];return{wall:b.wall,g1:b.g1,g2:b.g2,lc:b.lc,name:NM(b)}}
-function buildStairs(f,Lc){const up=f<A.length?themeOf(f):null,dn=themeOf(f-1),cur=themeOf(f),N=18,rise=H3/N,run=(SW-1)/N,hw=W3/2;
+function buildStairs(f,Lc){const up=f<A.length?themeOf(f+1):null,dn=themeOf(f-1),cur=themeOf(f),N=18,rise=H3/N,run=(SW-1)/N,hw=W3/2;
  const flight=(th,dir,z)=>{const stepM=std(mix(th.g1,'#ffffff',.08),.6),riserM=std(mix(th.g2,'#000000',.15),.7);
   for(let k=0;k<N;k++){const x=Lc+.4+k*run+run/2;if(dir>0){const h=(k+1)*rise,b=new THREE.Mesh(new THREE.BoxGeometry(run,h,hw-.3),riserM);b.position.set(x,h/2,z);scene.add(b);const tr=new THREE.Mesh(new THREE.BoxGeometry(run+.02,.035,hw-.28),stepM);tr.position.set(x,h,z);scene.add(tr)}
    else{const top=-(k+1)*rise,b=new THREE.Mesh(new THREE.BoxGeometry(run,H3,hw-.3),riserM);b.position.set(x,top-H3/2,z);scene.add(b);const tr=new THREE.Mesh(new THREE.BoxGeometry(run+.02,.035,hw-.28),stepM);tr.position.set(x,top,z);scene.add(tr)}}
@@ -505,8 +520,8 @@ function buildStairs(f,Lc){const up=f<A.length?themeOf(f):null,dn=themeOf(f-1),c
  /* down side: colours of the floor below */
  wallOf(dn,-hw,0);endHalf(dn,-hw/2);flight(dn,-1,-hw/2);
  sign(dn,-hw/2,f>1?t(`طبقه‌ی ${FA(f-1)}`,`Floor ${f-1}`):t('لابی','Lobby'),dn.name,'↓');
- /* up side: this floor's colours */
- if(up){wallOf(cur,hw,Math.PI);endHalf(cur,hw/2);flight(cur,1,hw/2);sign(cur,hw/2,t(`طبقه‌ی ${FA(f+1)}`,`Floor ${f+1}`),themeOf(f+1).name,'↑')}
+ /* up side: the floor above's colours */
+ if(up){wallOf(up,hw,Math.PI);endHalf(up,hw/2);flight(up,1,hw/2);sign(up,hw/2,t(`طبقه‌ی ${FA(f+1)}`,`Floor ${f+1}`),themeOf(f+1).name,'↑')}
  else{const m=new THREE.Mesh(new THREE.PlaneGeometry(hw,H3),std(cur.wall,.95));m.position.set(Lc+.02,H3/2,hw/2);m.rotation.y=-Math.PI/2;scene.add(m);
   const tx=textMesh((g,w)=>{const x=setDir(g,w,40);g.font=fdisp(96);engr(g,t('بالاترین طبقه','Top floor'),x,120,cur.lc);return 120},1200,1.6);tx.position.set(Lc,1.9,hw/2);tx.rotation.y=-Math.PI/2;scene.add(tx)}
  /* divider, header and the shaft's top and bottom */
@@ -534,46 +549,67 @@ addEventListener('resize',()=>{if(!scene)return;const nar=camera.aspect<.9;if(la
 
 /* ---------- movement ---------- */
 const ease=x=>-(Math.cos(Math.PI*x)-1)/2;
-function goTo(i){i=Math.max(0,Math.min(stops.length-1,i));if(i===idx&&!moving&&!close)return;const a=stops[i],p0=camera.position.clone(),l0=look.clone();close=false;
+function goTo(i){i=Math.max(0,Math.min(stops.length-1,i));if(i===idx&&!moving&&!close)return;const a=stops[i],p0=camera.position.clone(),l0=look.clone();close=false;det=false;form3=null;zmT=1;
  const d=p0.distanceTo(a.pos),v0=l0.clone().sub(p0).setY(0).normalize(),v1=a.look.clone().sub(a.pos).setY(0).normalize(),turn=Math.acos(Math.max(-1,Math.min(1,v0.dot(v1))));
  const curve=d<2.4?new THREE.LineCurve3(p0,a.pos.clone()):new THREE.CatmullRomCurve3([p0,new THREE.Vector3((p0.x+a.pos.x)/2,EYE,(p0.z+a.pos.z)/2*.35),a.pos.clone()]);
  moving={curve,l0,l1:a.look.clone(),t0:performance.now(),dur:Math.min(4200,Math.max(1300,d*640,turn*900)),steps:Math.max(1,Math.round(d/0.8)),ahead:d>2.4?Math.min(1,(d-2.4)/2.5)*.5:0};
  idx=i;yawT=pitchT=0;card(false);ui()}
-function setClose(on){const st=stops[idx];if(moving||!st||!st.closePos||on===close)return;close=on;
- moving={curve:new THREE.LineCurve3(camera.position.clone(),(on?st.closePos:st.pos).clone()),l0:look.clone(),l1:(on?st.closeLook:st.look).clone(),t0:performance.now(),dur:1400,steps:1,ahead:0};yawT=pitchT=0;card(false);ui()}
+function closeTarget(st,bot){const tv=Math.tan(camera.fov*Math.PI/360),th=tv*camera.aspect,nar=camera.aspect<.9,top=nar?.1:.08,side=!nar&&det?.3:0;
+ const cd=Math.max((st.art.w/2+.1)/(th*(1-side)),(st.art.h/2+.1)/(tv*(1-top-bot)),.8),shift=side?th*cd*side*(L==='fa'?-1:1):0;
+ const sx=st.x+shift*(st.s<0?-1:1);return{pos:new THREE.Vector3(sx,Math.min(EYE,st.art.cy+.12),st.wz-st.s*cd),look:new THREE.Vector3(sx,st.art.cy-tv*cd*(bot-top),st.wz)}}
+function setClose(on,force){const st=stops[idx];if(moving||!st||!st.art||(on===close&&!force))return;close=on;if(!on){det=false;form3=null}zmT=1;
+ const nar=camera.aspect<.9,tg=on?closeTarget(st,det?(nar?.62:.1):(nar?.16:.1)):{pos:st.pos,look:st.look};
+ moving={curve:new THREE.LineCurve3(camera.position.clone(),tg.pos.clone()),l0:look.clone(),l1:tg.look.clone(),t0:performance.now(),dur:1400,steps:1,ahead:0};yawT=pitchT=0;card(false);ui()}
+function openDet(){det=true;form3=null;setClose(true,true)}
 function step(now){try{step1(now)}catch(err){moving=null}if(scene)renderer.render(scene,camera);requestAnimationFrame(step)}
 function step1(now){if(moving){const k=Math.max(0,Math.min(1,(now-moving.t0)/moving.dur)),e=Math.max(0,Math.min(1,ease(k)));camera.position.copy(moving.curve.getPoint(e));if(moving.ahead>0)camera.position.y+=Math.abs(Math.sin(e*Math.PI*moving.steps))*.012*Math.sin(Math.PI*e);const base=new THREE.Vector3().lerpVectors(moving.l0,moving.l1,ease(Math.min(1,k*1.08)));let done=false;if(moving.ahead>0){const ahead=moving.curve.getPoint(Math.min(1,e+.2)),fw=ahead.clone().sub(camera.position);fw.y=0;if(fw.length()>.05){fw.setLength(4);const lp=camera.position.clone().add(fw);lp.y=base.y;look.lerpVectors(base,lp,Math.sin(Math.PI*e)*moving.ahead)}else look.copy(base)}else look.copy(base);if(moving.climb){const ap=moving.curve.getPoint(Math.min(1,e+.12)).clone();ap.y+=(moving.l1.y>EYE?.25:-.35);look.lerpVectors(base,ap,Math.min(1,e*3))}if(k>=1){const fin=moving.done;moving=null;if(fin){fin();return}card(true);ui()}}
  else if(!close){camera.position.y=EYE+Math.sin(now/1600)*.004}
  stops.forEach((st,i)=>{const tg=i===idx&&!moving?1:0;st.glow+=(tg-st.glow)*.05;st.mats.forEach(m=>{if(m.userData.basic){m.color.setScalar(.78+.22*st.glow);return}m.emissiveIntensity=(m.userData.gmax||0)*st.glow;if(m.userData.dim)m.color.setScalar(.82+.18*st.glow)})});
- yaw+=(yawT-yaw)*.08;pitch+=(pitchT-pitch)*.08;
+ yaw+=(yawT-yaw)*.08;pitch+=(pitchT-pitch)*.08;if(Math.abs(zmT-zm)>.001){zm+=(zmT-zm)*.12;camera.zoom=zm;camera.updateProjectionMatrix()}
  const dir=look.clone().sub(camera.position),right=new THREE.Vector3().crossVectors(dir,camera.up).normalize();
  camera.lookAt(look.clone().addScaledVector(right,yaw).add(new THREE.Vector3(0,pitch,0)));
 }
 
 /* ---------- input ---------- */
 const cvs=$('#c');let drag=null;
-cvs.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw:yawT,pitch:pitchT,t:performance.now(),moved:false};cvs.setPointerCapture(e.pointerId);hideHint()});
-cvs.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>6)drag.moved=true;yawT=Math.max(-1.6,Math.min(1.6,drag.yaw-dx*.006));pitchT=Math.max(-.7,Math.min(.7,drag.pitch+dy*.004))});
-cvs.addEventListener('pointerup',e=>{if(!drag)return;const dx=e.clientX-drag.x,dt=performance.now()-drag.t;
+const pts=new Map();let pinch=null;
+cvs.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2&&close){const [p1,p2]=[...pts.values()];pinch={d:Math.hypot(p1.x-p2.x,p1.y-p2.y),z:zmT};drag=null;return}drag={x:e.clientX,y:e.clientY,yaw:yawT,pitch:pitchT,t:performance.now(),moved:false};cvs.setPointerCapture(e.pointerId);hideHint()});
+cvs.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);pinch=null;drag=null});
+cvs.addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pinch&&pts.size===2){const [p1,p2]=[...pts.values()];zmT=Math.max(1,Math.min(5,pinch.z*Math.hypot(p1.x-p2.x,p1.y-p2.y)/pinch.d));return}
+ if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>6)drag.moved=true;
+ if(close&&stops[idx]&&stops[idx].art){const ar=stops[idx].art,k=.0022/zm*(1+ar.w*.4);yawT=Math.max(-ar.w/2,Math.min(ar.w/2,drag.yaw-dx*k*(zm>1.05?-1:1)));pitchT=Math.max(-ar.h/2,Math.min(ar.h/2,drag.pitch+dy*k*(zm>1.05?-1:1)));return}
+ yawT=Math.max(-1.6,Math.min(1.6,drag.yaw-dx*.006));pitchT=Math.max(-.7,Math.min(.7,drag.pitch+dy*.004))});
+cvs.addEventListener('pointerup',e=>{pts.delete(e.pointerId);if(pinch){if(pts.size<2)pinch=null;return}if(!drag)return;const dx=e.clientX-drag.x,dt=performance.now()-drag.t;
  if(!drag.moved){const r=cvs.getBoundingClientRect(),m=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(m,camera);const hit=rc.intersectObjects(picks)[0];if(hit){const si=hit.object.userData.stop;if(si===idx&&!moving)setClose(!close);else goTo(si)}}
- else if(dt<350&&Math.abs(dx)>90){yawT=pitchT=0;goTo(idx+((dx<0)===(L!=='fa')?1:-1))}
+ else if(!close&&dt<350&&Math.abs(dx)>90){yawT=pitchT=0;goTo(idx+((dx<0)===(L!=='fa')?1:-1))}
  drag=null});
-let wl=0;cvs.addEventListener('wheel',e=>{e.preventDefault();const now=performance.now();if(now-wl<900||Math.abs(e.deltaY)<8)return;wl=now;goTo(idx+(e.deltaY>0?1:-1))},{passive:false});
+let wl=0;cvs.addEventListener('wheel',e=>{e.preventDefault();if(close){zmT=Math.max(1,Math.min(5,zmT*(e.deltaY>0?.9:1.11)));if(zmT<1.02){yawT=pitchT=0}return}const now=performance.now();if(now-wl<900||Math.abs(e.deltaY)<8)return;wl=now;goTo(idx+(e.deltaY>0?1:-1))},{passive:false});
 addEventListener('keydown',e=>{const nk=L==='fa'?'ArrowLeft':'ArrowRight',pk=L==='fa'?'ArrowRight':'ArrowLeft';if(e.key===nk||e.key==='ArrowUp'){goTo(idx+1)}if(e.key===pk||e.key==='ArrowDown'){goTo(idx-1)}if(e.key==='Escape')$('#menu').hidden=true});
 $('#nxt').onclick=()=>goTo(idx+1);$('#prv').onclick=()=>goTo(idx-1);$('#zb').onclick=()=>setClose(!close);
-addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setClose(!close)}});
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,button,textarea'))return;if(e.key==='Enter'||e.key===' '){e.preventDefault();setClose(!close)}if(e.key==='Escape'&&close)setClose(false);if(close&&(e.key==='+'||e.key==='='))zmT=Math.min(5,zmT*1.2);if(close&&e.key==='-')zmT=Math.max(1,zmT/1.2)});
 
 /* ---------- interface ---------- */
 let hintShown=false;function hideHint(){$('#hint').style.opacity=0}
-function card(on){const c=$('#card'),s=stops[idx];if(!on||close||!s||s.k!=='w'&&s.k!=='stairs'){c.classList.add('off');return}
+const IN3=v=>Math.round(v/2.54);
+function detHTML(w){const a=w.a,row=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
+ const rec=`<dl class="rec">${row(t('هنرمند','Artist'),`${NM(a)} (${t('متولد','b.')} ${Y(a.b)}${C()}${P(a.bp)})`)}${row(t('عنوان','Title'),Q(WT(w)))}${row(t('سال','Year'),Y(w.y))}${row(t('تکنیک','Medium'),WM(w))}${row(t('ابعاد','Dimensions'),t(`${FA(w.h)} × ${FA(w.w)} سانتی‌متر (${FA(IN3(w.h))} × ${FA(IN3(w.w))} اینچ)`,`${w.h} × ${w.w} cm (${IN3(w.h)} × ${IN3(w.w)} in)`))}${row(t('نوع اثر','Edition'),t('یکتا','Unique'))}${row(t('امضا','Signature'),w.m.includes('کاغذ')?t('امضا و تاریخ با مداد، پایین اثر','Signed and dated in pencil, lower edge'):t('امضا و تاریخ‌دار، پشت اثر','Signed and dated on the reverse'))}${row(t('شماره‌ی ثبت','Inventory no.'),`EYV-${FA(w.f)}${FA(String(w.j).padStart(2,'0'))}`)}${row(t('منشأ','Provenance'),w.sale?t('استودیوی هنرمند، سپس گالری ایوان',"The artist's studio; Eyvan Gallery"):cap(OWN(w)))}${row(t('گواهی اصالت','Certificate'),w.sale?t('امضاشده توسط هنرمند و گالری، با کد QR','Signed by the artist and the gallery, with QR code'):t('نزد مالک اثر','Held by the owner'))}</dl>`;
+ const tag=w.sale?`<span class="tag"><i></i>${t('موجود برای فروش','Available for sale')}</span>`:`<span class="tag nfs"><i></i>${t('فقط برای نمایش','Display only')}</span>`;
+ let act;
+ if(form3==='done')act=`<div class="okm">${t('درخواست شما ثبت شد. کارشناس گالری ظرف ۲۴ ساعت کاری '+(w.sale?'قیمت و شرایط خرید':'فهرست آثار موجود این هنرمند')+' را برایتان می‌فرستد.','Thank you. A gallery specialist will send you '+(w.sale?'the price and terms of sale':'a list of available works by this artist')+' within 24 working hours.')}<br><small>${t('نسخه‌ی نمایشی؛ چیزی ارسال نشد.','Demo version; nothing was sent.')}</small></div>`;
+ else if(form3==='form')act=`<form id="f3"><div class="f3"><label for="n3">${t('نام و نام خانوادگی','Full name')}</label><input id="n3" required autocomplete="name"></div><div class="f3"><label for="e3">${t('ایمیل','Email')}</label><input id="e3" type="email" required autocomplete="email" dir="ltr"></div><div class="f3"><label for="p3">${t('شماره‌ی تماس','Phone')}</label><input id="p3" type="tel" autocomplete="tel" dir="ltr"></div><div class="seg3"><label><input type="radio" name="v3" value="m" checked>${t('با ایمیل','By email')}</label><label><input type="radio" name="v3" value="t">${t('تماس تلفنی','By phone')}</label></div><button class="go" type="submit">${t('ثبت درخواست','Send request')}</button></form>`;
+ else act=`<button class="go" id="ask3">${w.sale?t('استعلام قیمت','Enquire about price'):t('آثار موجود این هنرمند را معرفی کنید','Show me available works by this artist')}</button>`;
+ return `<button class="x" id="x3" aria-label="${t('بستن','Close')}">✕</button><div class="a">${NM(a)}</div><h3>${WT(w)}</h3>${tag}<p class="zh">${t('برای بزرگ‌نمایی اسکرول کنید یا با دو انگشت باز کنید · برای جابه‌جایی روی اثر بکشید','Scroll or pinch to zoom · Drag to move across the work')}</p>
+ <h4>${t('درباره‌ی اثر','About the work')}</h4><p>${WN(w)}</p><h4>${t('شناسنامه‌ی اثر','Catalogue record')}</h4>${rec}${act}`}
+function card(on){const c=$('#card'),s=stops[idx];c.classList.toggle('det',!!det);if(!on||(close&&!det)||!s||s.k!=='w'&&s.k!=='stairs'){c.classList.add('off');return}
+ if(det&&s.k==='w'){c.innerHTML=detHTML(s.w);c.classList.remove('off');$('#x3').onclick=()=>setClose(false);const ak=$('#ask3');if(ak)ak.onclick=()=>{form3='form';card(true);const n=$('#n3');if(n)n.focus()};const f=$('#f3');if(f)f.onsubmit=e=>{e.preventDefault();form3='done';card(true)};return}
  if(s.k==='stairs'){const up=floorN<A.length?A[floorN]:null;c.innerHTML=`<div class="a">${t('راه‌پله','Stairs')}</div><h3>${t('کدام طبقه؟','Which floor next?')}</h3>${up?`<button class="go" data-d="1">↑ ${t(`طبقه‌ی ${FA(up.f)}`,`Floor ${up.f}`)} · ${NM(up)}</button>`:''}<button class="go alt" data-d="-1">↓ ${floorN>1?t(`طبقه‌ی ${FA(floorN-1)}`,`Floor ${floorN-1}`)+' · '+NM(A[floorN-2]):t('لابی','Lobby')}</button>`;c.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>climb(+b.dataset.d));c.classList.remove('off');return}
  if(s.k==='end'){c.innerHTML=s.next?`<div class="a">${t(`طبقه‌ی ${FA(s.next.f)}`,`Floor ${s.next.f}`)}</div><h3>${NM(s.next)}</h3><p>${DS(s.next)}</p><a class="go" href="#floor-${s.next.f}">${t('رفتن به طبقه‌ی بعد','Go to the next floor')}</a>`:`<h3>${t('بالاترین طبقه','Top floor')}</h3><a class="go" href="index.html">${t('بازگشت به لابی','Back to the lobby')}</a>`;c.classList.remove('off');return}
- const w=s.w;c.innerHTML=`<div class="a">${NM(w.a)}</div><h3>${WT(w)}</h3><p>${Y(w.y)} · ${WM(w)}<br>${FA(w.h)} × ${FA(w.w)} ${t('سانتی‌متر','cm')}</p>${w.sale?`<span class="tag"><i></i>${t('موجود برای فروش','Available for sale')}</span>`:`<span class="tag nfs"><i></i>${t('فقط برای نمایش','Display only')}</span>`}<a class="go" href="index.html#floor-${w.f}-work-${w.j}">${w.sale?t('جزئیات و استعلام قیمت','Details and price enquiry'):t('جزئیات و شناسنامه','Details and record')}</a>`;c.classList.remove('off')}
+ const w=s.w;c.innerHTML=`<div class="a">${NM(w.a)}</div><h3>${WT(w)}</h3><p>${Y(w.y)} · ${WM(w)}<br>${FA(w.h)} × ${FA(w.w)} ${t('سانتی‌متر','cm')}</p>${w.sale?`<span class="tag"><i></i>${t('موجود برای فروش','Available for sale')}</span>`:`<span class="tag nfs"><i></i>${t('فقط برای نمایش','Display only')}</span>`}<button class="go" id="det3">${w.sale?t('جزئیات و استعلام قیمت','Details and price enquiry'):t('جزئیات و شناسنامه','Details and record')}</button>`;c.classList.remove('off');$('#det3').onclick=openDet}
 function ui(){const a=A[floorN-1];root.dir=L==='fa'?'rtl':'ltr';root.lang=L;document.title=t('ایوان، سه‌بعدی','Eyvan 3D');
  $('#bname').textContent=t('ایوان','Eyvan');$('#bsub').textContent=t('بازگشت به لابی','Back to the lobby');$('#badge').textContent=t('نسخه‌ی آزمایشی سه‌بعدی','3D preview');
  $('#flt').textContent=t(`طبقه‌ی ${FA(floorN)} · ${a.n}`,`Floor ${floorN} · ${a.e.n}`);$('#lng').textContent=t('EN','فا');
  $('#prv').textContent=t('→','←');$('#nxt').textContent=t('←','→');const s=stops[idx];$('#wt').textContent=s?s.name:'';$('#wc').textContent=t(`${FA(idx+1)} از ${FA(stops.length)}`,`${idx+1} of ${stops.length}`);
- const zb=$('#zb'),st0=stops[idx];zb.hidden=!(st0&&st0.k==='w')||!!moving;zb.innerHTML=(close?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M20 20l-4-4"/></svg>'+t('عقب‌تر بایست','Step back'):'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M20 20l-4-4"/></svg>'+t('نگاه نزدیک‌تر','Look closer'));
+ const zb=$('#zb'),st0=stops[idx];zb.hidden=!(st0&&st0.k==='w')||!!moving||det;zb.innerHTML=(close?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M20 20l-4-4"/></svg>'+t('عقب‌تر بایست','Step back'):'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M8 11h6M11 8v6M20 20l-4-4"/></svg>'+t('نگاه نزدیک‌تر','Look closer'));
  $('#prv').disabled=idx<=0;$('#nxt').disabled=idx>=stops.length-1;
  $('#menu').innerHTML=A.slice().reverse().map(b=>`<button data-f="${b.f}" class="${b.f===floorN?'on':''}"><span class="n">${FA(b.f)}</span><span class="sw" style="background:${b.wall}"></span><span><b>${NM(b)}</b><small>${DS(b)}</small></span></button>`).join('');
  document.querySelectorAll('#menu button').forEach(b=>b.onclick=()=>{$('#menu').hidden=true;location.hash='floor-'+b.dataset.f});
