@@ -18,9 +18,7 @@ a{color:inherit}
 .top{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px max(28px,env(safe-area-inset-right)) 34px max(28px,env(safe-area-inset-left));background:linear-gradient(rgba(250,248,243,.94) 45%,rgba(250,248,243,0));pointer-events:none}
 .top>*{pointer-events:auto}
 .brand{display:flex;align-items:center;min-height:40px;text-decoration:none;font-size:24px;font-weight:300}
-.mk{display:inline-block;overflow:visible;direction:ltr;height:21px;width:auto}
-.mk text{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:100px;letter-spacing:0;fill:#2a251f;text-anchor:start}
-.mk .mo{fill:#c4532f}
+.mk{display:inline-block;overflow:visible;direction:ltr;height:17px;width:auto}
 .tr{display:flex;gap:22px;align-items:center}
 .tl{min-height:40px;padding:0;border:0;background:none;font-size:14px;display:inline-flex;align-items:center;gap:8px;text-decoration:none;border-bottom:1px solid transparent}
 .tl:hover{border-bottom-color:currentColor}
@@ -85,7 +83,7 @@ a{color:inherit}
 .veil b{display:block;font-weight:300;font-size:44px;line-height:1.3}
 .veil span{font-size:15px;color:var(--mut)}
 @media(max-width:760px){
-.top{padding:10px 16px 26px;gap:10px}.tr{gap:14px}.tl{font-size:13px}.tl i{flex:none}
+.top{padding:10px 16px 26px;gap:10px}.brand .mk{height:14px}.tr{gap:14px}.tl{font-size:13px}.tl i{flex:none}
 #flt{max-width:36vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bl{inset-inline:14px;bottom:max(14px,env(safe-area-inset-bottom));gap:10px}
 .ring{width:38px;height:38px}
@@ -138,7 +136,8 @@ const FAd=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 let L='en';try{const v=localStorage.getItem('eyvan-lang');if(v==='en'||v==='fa')L=v}catch(e){}
 const t=(fa,en)=>L==='fa'?fa:en;
 /* Logo: the o stands in front of the m. The second, clipped copy of the word passes over its lower half. */
-const LOGO=mv=>`<svg class="mk${mv?' mv':''}" viewBox="0 0 214 56" role="img" aria-label="Maneo"><g aria-hidden="true"><text x="0" y="50">mane</text><text class="mo" x="35" y="50">o</text><svg x="0" y="29" width="214" height="27" viewBox="0 29 214 27"><text x="0" y="50">mane</text></svg></g></svg>`;
+const LG={ink:'M0 62.7V26.9A26.85 26.85 0 0 1 47.85 10.15A26.85 26.85 0 0 1 95.7 26.9V62.7H84.15V26.9A15.22 15.22 0 0 0 53.7 26.9V62.7H42V26.9A15.2 15.2 0 0 0 11.6 26.9V62.7ZM106.5 31.35A31.35 31.35 0 1 1 169.2 31.35A31.35 31.35 0 1 1 106.5 31.35ZM118.05 31.35A19.8 19.8 0 1 0 157.65 31.35A19.8 19.8 0 1 0 118.05 31.35ZM157.5 0.2H169.2V62.7H157.5ZM181.48 31.1H193.03V62.7H181.48ZM232.83 31.1H244.38V62.7H232.83ZM205.63 41.85A7.3 7.3 0 1 1 220.23 41.85A7.3 7.3 0 1 1 205.63 41.85ZM318.1 37.25V31.35A31.35 31.35 0 1 0 310.91 51.19L301.98 43.88A19.8 19.8 0 0 1 267.75 37.25ZM267.7 25.6A19.8 19.8 0 0 1 305.6 25.6ZM328.95 31.35A31.35 31.35 0 1 1 391.65 31.35A31.35 31.35 0 1 1 328.95 31.35ZM340.5 31.35A19.8 19.8 0 1 0 380.1 31.35A19.8 19.8 0 1 0 340.5 31.35Z',arch:'M181.48 31.1A31.45 31.2 0 0 1 244.38 31.1H232.83A19.9 19.6 0 0 0 193.03 31.1Z'};
+const LOGO=()=>`<svg class="mk" viewBox="0 0 391.7 62.7" role="img" aria-label="Maneo"><path fill="#282324" d="${LG.ink}"/><path fill="#c34b29" d="${LG.arch}"/></svg>`;
 function tabIcon(){const F='500 60px "Cormorant Garamond"';if(!document.fonts||!document.fonts.load)return;document.fonts.load(F,'maneo').then(l=>{if(!l.length)return;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#e9e0d0';g.fillRect(0,0,64,64);g.font='500 74px "Cormorant Garamond"';
  const m=()=>{g.fillStyle='#3e3428';g.fillText('m',1,48)};m();g.fillStyle='#c4532f';g.fillText('o',27,48);g.save();g.beginPath();g.rect(0,33,64,31);g.clip();m();g.restore();
  const k=document.createElement('link');k.rel='icon';k.href=c.toDataURL();document.head.appendChild(k)}).catch(()=>{})}
@@ -462,7 +461,7 @@ function engr(g,s,x,y,color){g.fillStyle=color;g.fillText(s,x,y)}
 function lines(g,txt,x,y,maxW,lh,lc){wrap(g,txt,maxW).forEach(l=>{engr(g,l,x,y,lc);y+=lh});return y}
 function textMesh(draw,cw,wm){const hu=Math.min(4096,Math.ceil(draw(cv(cw,8).getContext('2d'),cw)+40)),c=cv(cw,hu);draw(c.getContext('2d'),cw);
  const m=new THREE.Mesh(new THREE.PlaneGeometry(wm,wm*hu/cw),new THREE.MeshBasicMaterial({map:tex(c),transparent:true,depthWrite:false}));m.userData.h=wm*hu/cw;return m}
-function logoOn(g,x,y,px,c){g.save();g.direction='ltr';g.textAlign='left';g.font=`500 ${px}px "Cormorant Garamond", Georgia, serif`;g.fillStyle=c;g.fillText('mane',x,y);g.fillStyle='#c4532f';g.fillText('o',x+px*.3375,y);g.beginPath();g.rect(x+px*.525,y-px*.075,px*.304,px*.143);g.clip();g.fillStyle=c;g.fillText('mane',x,y);g.restore()}
+function logoOn(g,x,y,px){const s=px*2.1/391.7;g.save();g.translate(x,y-62.7*s);g.scale(s,s);g.fillStyle='#282324';g.fill(new Path2D(LG.ink));g.fillStyle='#c34b29';g.fill(new Path2D(LG.arch));g.restore()}
 const sents=txt=>{const p=String(txt).split('. ');return p.map((x,i)=>i<p.length-1?x+'.':x)};
 
 /* surfaces, painted once per floor */
@@ -562,13 +561,13 @@ function build(f,arrive){
    put(textMesh(draw,tw,ww),1.85);st.name=PN[it.p]}
   if(it.k==='qt'){put(textMesh((g,w)=>{const x2=setDir(g,w,40);g.font=fdisp(118,1);let y=lines(g,t(a.bio[2],a.bio[3]),x2,150,w-80,156,lc);g.font=fb(50);engr(g,NM(a),x2,y+10,lc);return y+20},nar?1300:1900,nar?2.4:3.5),1.95);
    const pl=new THREE.Mesh(new THREE.BoxGeometry(.42,.95,.42),std(mix(pale,'#ffffff',.3),.9)),v=vessel(lc);pl.position.set(sg*(PW/2+.1),.475,.55);v.position.set(pl.position.x,.95,.55);grp.add(pl,v);const s=blob(1,1,.4);s.rotation.x=-Math.PI/2;s.position.set(pl.position.x,.006,.55);grp.add(s);noMir.push(s);st.name=t('از زبان هنرمند',"In the artist's words")}
-  if(it.k==='hello'){const tot=A.reduce((n,b)=>n+b.W.length,0);put(textMesh((g,w)=>{const x=setDir(g,w,40);let y;if(L==='fa'){g.font=fb(nar?300:330,300);engr(g,'مانئو',x,330,lc);y=520}else{logoOn(g,34,nar?270:350,nar?520:640,lc);y=nar?400:500}
-    g.font=fb(nar?56:60);engr(g,t('گالری هنر معاصر','Maneo Gallery of Contemporary Art'),x,y,lc);g.font=fdisp(nar?84:92,1);engr(g,t('بیا تو. کمی بمان.','Come in. Stay a while.'),x,y+130,lc);
+  if(it.k==='hello'){const tot=A.reduce((n,b)=>n+b.W.length,0);put(textMesh((g,w)=>{const x=setDir(g,w,40);const px=nar?520:640,y=nar?400:500;logoOn(g,L==='fa'?x-px*2.1:x,nar?270:350,px);
+    g.font=fb(nar?56:60);engr(g,t('گالری هنر معاصر مانئو','Maneo Gallery of Contemporary Art'),x,y,lc);g.font=fdisp(nar?84:92,1);engr(g,t('بیا تو. کمی بمان.','Come in. Stay a while.'),x,y+130,lc);
     g.font=fb(48,500);engr(g,t('نمایشگاه زمستان','Winter exhibition'),x,y+260,lc);g.font=fb(48);engr(g,t('۲۱ آذر تا ۲۰ دی ۱۴۰۵','12 December 2026 to 10 January 2027'),x,y+330,lc);engr(g,t(`${FA(A.length)} طبقه، ${FA(tot)} اثر`,`${A.length} floors, ${tot} works`),x,y+400,lc);
     g.font=fb(36);return lines(g,t('نسخه‌ی نمایشی: هنرمندان و آثار فرضی‌اند.','Demo version: the artists and works are fictional.'),x,y+490,w-80,52,mix(lc,pale,.15))},tw,nar?2.6:3.9),1.95);
    const tr=tree(a);tr.position.set(-sg*(PW/2+.45),0,.7);grp.add(tr);desk(sg*.5*DA,pale);st.name=t('خوش آمدید','Welcome')}
   if(it.k==='w'){hang(it.w,it.w.a,grp,st,i,pale,it.to?it.to.hue:lc,it.to);if(it.to){st.to=it.to;st.name=flName(it.to.f)+' · '+NM(it.to)}}
-  if(it.k==='stairs'){const m=textMesh((g,w)=>{logoOn(g,20,400,560,lc);return 420},1240,2.7);m.position.set(0,2,.012);grp.add(m);st.name=t('راه‌پله','Stairs')}
+  if(it.k==='stairs'){const m=textMesh((g,w)=>{logoOn(g,20,400,560);return 420},1240,2.7);m.position.set(0,2,.012);grp.add(m);st.name=t('راه‌پله','Stairs')}
   stops.push(st)});
  spiral(f,stops[N-1].al);frame();
  p=pT=arrive==='end'?N-1:startWork&&f?startWork*2-1:0;startWork=0;idx=Math.round(p);ui();card();wake()}
@@ -715,7 +714,7 @@ function card(){const c=$('#card'),s=stops[idx],near=Math.abs(p-idx)<.3;card.at=
  c.innerHTML=`<h3>${t('کدام طبقه؟','Which floor next?')}</h3>${u?`<button class="go" data-d="1" style="${tint(u.hue)}">↑ ${t(`طبقه‌ی ${FA(u.f)}`,`Floor ${u.f}`)} · ${NM(u)}</button>`:`<p>${t('اینجا بالاترین طبقه است.','This is the top floor.')}</p>`}<button class="go" data-d="-1" style="${tint(d?d.hue:LOBBY)}">↓ ${d?t(`طبقه‌ی ${FA(d.f)}`,`Floor ${d.f}`)+' · '+NM(d):t('لابی','Lobby')}</button>`;
  c.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>climb(+b.dataset.d))}
 function ui(){const a=FLR(floorN),s=stops[idx];root.dir=L==='fa'?'rtl':'ltr';root.lang=L;document.title=t('مانئو، سه‌بعدی','Maneo 3D');
- $('#brand').innerHTML=t('مانئو',LOGO());$('#brand').setAttribute('aria-label',t('بازگشت به لابی','Back to the lobby'));$('#brand').href='#lobby';$('#flt').textContent=floorN?flName(floorN)+' · '+NM(a):flName(0);$('#lng').textContent=t('English','فارسی');
+ $('#brand').innerHTML=LOGO();$('#brand').setAttribute('aria-label',t('بازگشت به لابی','Back to the lobby'));$('#brand').href='#lobby';$('#flt').textContent=floorN?flName(floorN)+' · '+NM(a):flName(0);$('#lng').textContent=t('English','فارسی');
  $('#lst').textContent=t('نمای ساده','Simple view');$('#lst').href=homeOf(floorN);$('#detb').hidden=!(s&&s.w)||det||!!climbing;$('#detb').style.cssText=s&&s.to?tint(s.to.hue):'';$('#detb').textContent=s&&s.to?t(`رفتن به ${flName(s.to.f)}`,`Go to floor ${s.to.f}`):s&&s.w&&s.w.sale?t('جزئیات و استعلام قیمت','Details and price'):t('جزئیات اثر','Details');
  $('#wt').textContent=s?s.name:'';$('#wc').innerHTML=det?t('<span lang="la" dir="ltr">Mane</span> · کنار این اثر بمان','<span lang="la" dir="ltr">Mane</span> · Stay with this work'):`${FA(idx+1)} / ${FA(N)}`;
  $('#prv').textContent=t('→','←');$('#nxt').textContent=t('←','→');$('#prv').setAttribute('aria-label',t('قبلی','Previous'));$('#nxt').setAttribute('aria-label',t('بعدی','Next'));$('#prv').disabled=idx<=0||!!climbing;$('#nxt').disabled=idx>=N-1||!!climbing;
